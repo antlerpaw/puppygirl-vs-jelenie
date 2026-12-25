@@ -90,7 +90,8 @@
     <p class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp;·&nbsp;
        <kbd>Shift</kbd>/<kbd>Space</kbd> dash &nbsp;·&nbsp; <kbd>P</kbd> pause &nbsp;·&nbsp; <kbd>R</kbd> restart<br>
        On mobile: joystick + 💨 button</p>
-    <input id="modesearch" type="search" placeholder="🔎 Search 46 modes..." style="width:100%;padding:8px;border-radius:10px;border:2px solid #ff9ec7;margin-top:10px">
+    <input id="modesearch" type="search" placeholder="🔎 Search modes..." style="width:100%;padding:8px;border-radius:10px;border:2px solid #ff9ec7;margin-top:10px">
+    <button id="randombtn" class="modebtn" style="margin-top:8px">🎲 Random mode</button>
     <div id="modes"></div>
     <p id="modedesc"></p>
     <button id="startbtn">▶ PLAY</button>
@@ -468,11 +469,14 @@ for (const m of PVJ_MODES) {
   const btn = document.createElement('button');
   btn.className = 'modebtn' + (m.id === MODE.id ? ' active' : '');
   btn.textContent = m.name;
+  btn.title = m.id + ' - ' + m.desc;
   btn.onclick = () => { const u = new URL(location); u.searchParams.set('mode', m.id); location = u; };
   $('modes').appendChild(btn);
 }
 $('modedesc').textContent = MODE.desc;
-$('modesearch').addEventListener('input', e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('.modebtn').forEach(b => b.style.display = b.textContent.toLowerCase().includes(q) ? '' : 'none'); });
+$('modesearch').placeholder = `🔎 Search ${PVJ_MODES.length} modes...`;
+$('modesearch').addEventListener('input', e => { const q = e.target.value.toLowerCase().trim(); document.querySelectorAll('#modes .modebtn').forEach(b => b.style.display = !q || b.textContent.toLowerCase().includes(q) || (b.title || '').toLowerCase().includes(q) ? '' : 'none'); });
+$('randombtn').addEventListener('click', () => { const m = PVJ_MODES[Math.floor(Math.random() * PVJ_MODES.length)]; const u = new URL(location); u.searchParams.set('mode', m.id); location = u; });
 document.querySelector('#title small').textContent = 'Mode: ' + MODE.name + ' — ' + MODE.desc;
 if (CFG.fog) { scene.background = new THREE.Color(CFG.fog[0]); scene.fog = new THREE.Fog(CFG.fog[0], CFG.fog[1], CFG.fog[2]); }
 if (CFG.night) {

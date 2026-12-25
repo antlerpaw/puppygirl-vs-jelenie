@@ -1,0 +1,1 @@
+{"description":"Puppygirl vs Jelenie 3D by Antler & Paw Labs - 58 modes, three.js, zero build step","license":"MIT","name":"puppygirl-vs-jelenie","private":true,"scripts":{"catalog":"node tools/gen-catalog.mjs","test":"node --test 'tests/*.test.mjs'"},"type":"module","version":"1.0.0"}

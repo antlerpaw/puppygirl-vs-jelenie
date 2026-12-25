@@ -54,6 +54,19 @@ export const PVJ_MODES = [
   { id:"gravity", name:"🍎 Gravity", desc:"Bones slide downhill and expire; catch them before they roll away.", params:{boneLifetime:10,playerSpeed:1.1} },
   { id:"echo-herd", name:"👻 Echo Herd", desc:"Ghost deer repeat their moves, solid. 9 deer, 7 hearts.", params:{deer:9,hearts:7,deerSpeed:0.95} },
   { id:"boss-stag", name:"🦌👑 Boss Stag", desc:"One boss stag, huge, charges in an L (allegedly). Collect 12.", params:{deer:1,deerScale:2.1,deerSpeed:1.2,chargeSpeed:1.3,chargeEvery:0.8,bonesToWin:12,hearts:6} },
+  // --- Handcrafted batch: winter + meadow errands (2026-12-25) ---
+  { id:"sleigh-route", name:"🎄 Sleigh Route", desc:"Night delivery run: golden bones are chimneys, bones expire in 14s, collect 15 before dawn.", params:{night:true,goldenChance:0.45,goldenValue:3,boneLifetime:14,bonesToWin:15,dashCd:1.8} },
+  { id:"frozen-pond", name:"⛸️ Frozen Pond", desc:"Ice everywhere: you glide fast, deer charge long and slide past, dash takes ages to recover.", params:{playerSpeed:1.2,chargeSpeed:1.3,dashCd:3,deerSpeed:0.9,bonesToWin:10} },
+  { id:"carol-singers", name:"🎶 Carol Singers", desc:"The herd sings in formation: charges come in waves, but telegraphs are long and honest.", params:{deer:7,chargeEvery:0.7,telegraph:1.5,hearts:6,dashCd:1.7} },
+  { id:"gingerbread-village", name:"🍪 Gingerbread Village", desc:"Sweet streets, scarce bones: only 3 on the field, collect 9, deer guard the bakery.", params:{boneCount:3,bonesToWin:9,deer:6,deerSpeed:1.05} },
+  { id:"aurora-watch", name:"🌌 Aurora Watch", desc:"Under the aurora at night, golden bones glow often and the herd is calm. Collect 14.", params:{night:true,goldenChance:0.55,goldenValue:3,chargeEvery:1.4,bonesToWin:14,hearts:6} },
+  { id:"snowball-ambush", name:"☃️ Snowball Ambush", desc:"Fog, fast charges, bones vanish in 9s. The snowmen started it.", params:{fog:[0xe8f0f8,8,36],chargeEvery:0.65,boneLifetime:9,hearts:6,dashCd:1.5} },
+  { id:"ribbon-parade", name:"🎀 Ribbon Parade", desc:"Lead the parade: 8 bones on the field, collect 18, dash recharges quickly for the choreography.", params:{boneCount:8,bonesToWin:18,dashCd:1.2,deer:6} },
+  { id:"interns-first-day", name:"🧑‍🎓 Intern's First Day", desc:"The intern teleports a bone every 4s and means well. Collect 10 anyway.", params:{internEvery:4,bonesToWin:10,hearts:6,deerSpeed:0.9} },
+  { id:"mirror-lake", name:"🪞 Mirror Lake", desc:"Reflections invert left and right on the lake ice. Slow deer, quick dash, collect 10.", params:{mirror:true,deerSpeed:0.85,dashCd:1.4,bonesToWin:10,playerSpeed:1.1} },
+  { id:"fawn-kindergarten", name:"🦌 Fawn Kindergarten", desc:"Six tiny slow deer, 9 hearts, 8 bones. Herding cats, but deer, and cuter.", params:{deer:6,deerScale:0.65,deerSpeed:0.7,chargeEvery:1.7,hearts:9,bonesToWin:8} },
+  { id:"golden-hour-hunt", name:"🌇 Golden Hour Hunt", desc:"Everything is golden and expiring: +4 bones, 10s lifetimes, collect 20 points at sunset speed.", params:{goldenChance:0.7,goldenValue:4,boneLifetime:10,bonesToWin:20,playerSpeed:1.15,dashCd:1.6} },
+  { id:"last-meadow-stand", name:"🏹 Last Meadow Stand", desc:"Survival at dawn: 7 deer to start, another joins every 30s, 8 bones on the field, 7 hearts.", params:{survival:true,bonesToWin:Infinity,deer:7,hearts:7,boneCount:8,dashCd:1.6} },
 ];
 
 export function modeConfig(id) {

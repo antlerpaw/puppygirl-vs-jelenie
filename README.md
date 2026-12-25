@@ -300,6 +300,8 @@ Pick on the start screen (with 🔎 search or 🎲 random) or via `?mode=`. Ever
 
 ## News 2026-12-25
 
+- 2026-12-25: Mascot picker. Tap SKIN to choose an original chibi Live2D-style mascot (Oguri, Pai, Lumina, Tao, Raidenka, Gany, Amiya, Arona, Klee, or none), drawn in code with bobbing and blinking, no copied gacha models and no AI graphics. Choice is saved in your browser.
+
 - 🛟 **Handcrafted lifeboats, dairies and animation studios batch: +12 modes (238 total)** - lifeboat station launch, alpine cheese dairy, vinyl pressing plant, fox sanctuary dawn, chocolate factory night shift, typewriter repair shop, oyster beds harvest, theatre costume store, river otter survey, orchard pruning crew, night bus depot and hand drawn animation studio in `pvj-modes.js`, each with its own name, description and balance. Catalog regenerated. Play e.g. https://antlerpaw.github.io/puppygirl-vs-jelenie/?mode=lifeboat-station-launch
 
 - 🚣 **Handcrafted locks, kilns and cold stores batch: +12 modes (226 total)** - canal lock dawn watch, forge quench bucket, grain elevator silo, pottery kiln yard, sheep shearing shed, watermill sluice gate, paper mill drying loft, vineyard cellar barrels, level crossing keeper, fish smokehouse racks, sail loft canvas and ice house cold store in `pvj-modes.js`, each with its own name, description and balance. Catalog regenerated. Play e.g. https://antlerpaw.github.io/puppygirl-vs-jelenie/?mode=canal-lock-dawn-watch

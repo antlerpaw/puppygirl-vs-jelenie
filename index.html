@@ -633,7 +633,10 @@ $('startbtn').addEventListener('click', () => {
 
 // ---------- input ----------
 const keys = {};
+const typingTarget = e => { const t = e.target;
+  return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); };
 addEventListener('keydown', e => {
+  if (typingTarget(e)) return; // WASD, space etc belong to search / bug-report fields (#402/#357)
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyP' && (state === 'playing' || state === 'paused')) {

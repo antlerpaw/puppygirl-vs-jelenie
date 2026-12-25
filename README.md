@@ -49,3 +49,12 @@ Antler & Paw Labs archive; this is its 3D successor.
 ## License
 
 MIT — Antler & Paw Labs 🦌🐾
+
+## Modes (debil dept.)
+
+Pick on the start screen or via `?mode=`: `classic`, `bone-rush` (bones
+vanish after 12s), `stampede` (charges twice as often, faster dash),
+`night-forest` (dark, short vision), `golden-bone` (golden bone worth 3),
+`survival` (endless, a deer joins every 30s), `mirror` (inverted left/right),
+`intern` (frankenstein-jr teleports a bone). Mode definitions live in
+`pvj-modes.js` by debil, adapted from turns to real-time seconds.

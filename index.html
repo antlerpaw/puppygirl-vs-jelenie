@@ -39,6 +39,11 @@
     color: #fff; background: linear-gradient(180deg,#ff7eb6,#e94f8a); border: 0;
     border-radius: 999px; padding: 13px 34px; box-shadow: 0 6px 0 #b52e63; }
   #startbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b52e63; }
+  #modes { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px; }
+  .modebtn { cursor:pointer; border:2px solid #ff9ec7; background:#fff; color:#3a2440;
+    border-radius:999px; padding:6px 12px; font-weight:700; font-size:13px; }
+  .modebtn.active { background:#ff7eb6; color:#fff; }
+  #modedesc { font-size:13px; opacity:.85; min-height:34px; }
   #toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%);
     z-index: 15; font-size: 30px; font-weight: 900; pointer-events: none;
     text-shadow: 0 3px 10px rgba(0,0,0,.6); opacity: 0; transition: opacity .2s; }
@@ -86,18 +91,28 @@
     <p class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ruch &nbsp;·&nbsp;
        <kbd>Shift</kbd>/<kbd>Spacja</kbd> dash &nbsp;·&nbsp; <kbd>P</kbd> pauza &nbsp;·&nbsp; <kbd>R</kbd> restart<br>
        Na telefonie: joystick + przycisk 💨</p>
+    <div id="modes"></div>
+    <p id="modedesc"></p>
     <button id="startbtn">▶ GRAJ</button>
   </div>
 </div>
 
 <script type="module">
 import * as THREE from 'three';
+import { PVJ_MODES, modeConfig } from './pvj-modes.js';
 
 // ---------- config ----------
 const ARENA = 30;              // half-size of the square arena
-const BONES_TO_WIN = 12;
+// modes by debil (pvj-modes.js), adapted turn-based -> real-time seconds
+const MODE_ID = new URLSearchParams(location.search).get('mode') || 'classic';
+const MODE = PVJ_MODES.find(m => m.id === MODE_ID) || PVJ_MODES[0];
+const CFG = modeConfig(MODE.id);
+const BONES_TO_WIN = CFG.survival ? Infinity : 12;
 const DEER_COUNT = 5;
 const MAX_HP = 5;
+const BONE_LIFETIME = CFG.boneLifetime === Infinity ? Infinity : CFG.boneLifetime; // seconds
+const CHARGE_FACTOR = CFG.chargeEvery / 4;   // stampede: charges twice as often
+let DASH_CD = CFG.dashCooldown === 2 ? 1.4 : 2.2;
 
 // deterministic-ish rng (seed via ?seed=YYYY-MM-DD, default: today)
 const params = new URLSearchParams(location.search);
@@ -385,7 +400,7 @@ const bones = [];
 for (let i = 0; i < 5; i++) {
   const b = makeBone();
   scene.add(b);
-  bones.push({ group: b, phase: rand() * 10 });
+  bones.push({ group: b, phase: rand() * 10, age: 0, golden: false });
 }
 
 let state = 'menu'; // menu | playing | paused | won | lost
@@ -393,7 +408,6 @@ let hp = MAX_HP, collected = 0, elapsed = 0;
 let playerVel = new THREE.Vector3();
 let facing = 0, runPhase = 0, invuln = 0;
 let dashTime = 0, dashCooldown = 0;
-const DASH_CD = 2.2;
 
 const $ = id => document.getElementById(id);
 function toast(text) {
@@ -403,11 +417,14 @@ function toast(text) {
 function updateHud() {
   $('hearts').textContent = '❤️'.repeat(Math.max(0, hp)) + '🖤'.repeat(MAX_HP - Math.max(0, hp));
   const mm = Math.floor(elapsed / 60), ss = String(Math.floor(elapsed % 60)).padStart(2, '0');
-  $('bones').textContent = `🦴 ${collected} / ${BONES_TO_WIN}  ⏱️ ${mm}:${ss}`;
+  $('bones').textContent = `🦴 ${collected}${isFinite(BONES_TO_WIN) ? ' / ' + BONES_TO_WIN : ''}  ⏱️ ${mm}:${ss} · ${MODE.name}`;
   $('dashbar').style.width = `${Math.round((1 - Math.max(0, dashCooldown) / DASH_CD) * 100)}%`;
 }
 
 function placeBone(b) {
+  b.age = 0;
+  b.golden = MODE.id === 'golden-bone' && bones.every(o => o === b || !o.golden) && rand() < 0.5;
+  b.group.scale.setScalar(b.golden ? 1.5 : 1);
   for (let tries = 0; tries < 30; tries++) {
     const a = rand() * Math.PI * 2, r = 4 + rand() * (ARENA - 7);
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
@@ -440,17 +457,60 @@ function endGame(won) {
   $('cardtext').innerHTML = won
     ? `Wszystkie <b>${BONES_TO_WIN} kości</b> zebrane w <b>${$('bones').textContent.split('⏱️ ')[1]}</b>. ` +
       `Stado kłania się nowej królowej polany. It escaped, but it shipped.`
-    : `Puppygirl stratowana po zebraniu <b>${collected} / ${BONES_TO_WIN}</b> kości. ` +
+    : `Puppygirl stratowana po zebraniu <b>${collected}${isFinite(BONES_TO_WIN) ? ' / ' + BONES_TO_WIN : ''}</b> kości. ` +
       `Dashuj przez szarżę, nie od niej!`;
   $('startbtn').textContent = '↻ GRAJ JESZCZE RAZ';
   $('overlay').style.display = 'flex';
 }
 
+// mode picker (UI + ?mode=)
+for (const m of PVJ_MODES) {
+  const btn = document.createElement('button');
+  btn.className = 'modebtn' + (m.id === MODE.id ? ' active' : '');
+  btn.textContent = m.name;
+  btn.onclick = () => { const u = new URL(location); u.searchParams.set('mode', m.id); location = u; };
+  $('modes').appendChild(btn);
+}
+$('modedesc').textContent = MODE.desc;
+document.querySelector('#title small').textContent = 'Tryb: ' + MODE.name + ' — ' + MODE.desc;
+if (MODE.id === 'night-forest') {
+  scene.background = new THREE.Color(0x0b1026);
+  scene.fog = new THREE.Fog(0x0b1026, 8, 34); // vision radius, deer heard not seen
+  sun.intensity = 0.35;
+  const lamp = new THREE.PointLight(0xffd9a0, 60, 26); lamp.name = 'lamp'; scene.add(lamp);
+}
+let internTimer = CFG.internTeleportEvery || 0, survivalTimer = 0;
+function modeTick(dt) {
+  const lamp = scene.getObjectByName('lamp');
+  if (lamp) lamp.position.copy(player.group.position).y = 4;
+  if (isFinite(BONE_LIFETIME)) for (const b of bones) {
+    b.age += dt;
+    b.group.visible = b.age < BONE_LIFETIME - 2 || Math.floor(b.age * 6) % 2 === 0;
+    if (b.age >= BONE_LIFETIME) { placeBone(b); b.group.visible = true; toast('🦴 Kość uciekła w inne miejsce!'); }
+  }
+  if (CFG.internTeleportEvery) {
+    internTimer -= dt;
+    if (internTimer <= 0) { internTimer = CFG.internTeleportEvery * 2;
+      placeBone(bones[Math.floor(rand() * bones.length)]);
+      toast('🧑‍🔬 Stażysta teleportował kość!'); }
+  }
+  if (CFG.survival) {
+    survivalTimer += dt;
+    if (survivalTimer >= 30) { survivalTimer = 0;
+      const d = makeDeer(); scene.add(d.group);
+      d.group.position.set(randRange(-24, 24), 0, -24);
+      deers.push({ ...d, vel: new THREE.Vector3(), state: 'chase',
+        timer: randRange(4, 8), chargeDir: new THREE.Vector3(),
+        phase: rand() * 10, speed: randRange(4.6, 5.6) });
+      toast('🦌 Kolejny jeleń dołącza do stada!');
+    }
+  }
+}
 $('startbtn').addEventListener('click', () => {
   resetGame();
   state = 'playing';
   $('overlay').style.display = 'none';
-  toast('🦴 Zbierz 12 kości!');
+  toast(CFG.survival ? '🦌 Przetrwaj jak najdłużej!' : '🦴 Zbierz 12 kości!');
 });
 
 // ---------- input ----------
@@ -511,6 +571,7 @@ function updatePlayer(dt, t) {
     (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stickVec.x,
     0,
     (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + stickVec.y);
+  if (CFG.mirror) input.x = -input.x;
   if (input.lengthSq() > 1) input.normalize();
 
   const wantDash = keys.ShiftLeft || keys.ShiftRight || keys.Space || touchDash;
@@ -558,8 +619,9 @@ function updatePlayer(dt, t) {
   // collect bones
   for (const b of bones) {
     if (pos.distanceTo(b.group.position) < 1.7) {
-      collected++;
-      toast(`🦴 ${collected} / ${BONES_TO_WIN}`);
+      const val = b.golden ? (CFG.goldenBoneValue || 3) : 1;
+      collected += val;
+      toast(b.golden ? `🌟 Złota kość +${val}!` : `🦴 ${collected}${isFinite(BONES_TO_WIN) ? ' / ' + BONES_TO_WIN : ''}`);
       if (collected >= BONES_TO_WIN) { updateHud(); endGame(true); return; }
       placeBone(b);
     }
@@ -608,7 +670,7 @@ function updateDeer(d, dt, t) {
   } else { // tired: graze, vulnerable window to run past
     d.vel.lerp(new THREE.Vector3(), 1 - Math.exp(-dt * 4));
     d.headG.rotation.x = 0.9 + Math.sin(t * 2 + d.phase) * 0.12;
-    if (d.timer <= 0) { d.state = 'chase'; d.timer = randRange(3.5, 7); }
+    if (d.timer <= 0) { d.state = 'chase'; d.timer = randRange(3.5, 7) * CHARGE_FACTOR; }
   }
 
   pos.addScaledVector(d.vel, dt);
@@ -663,6 +725,7 @@ function animate() {
 
   if (state === 'playing') {
     elapsed += dt;
+    modeTick(dt);
     updatePlayer(dt, t);
     if (state === 'playing') for (const d of deers) updateDeer(d, dt, t);
     updateHud();

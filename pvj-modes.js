@@ -1,53 +1,66 @@
-// Puppygirl vs Jelenie modes (debil dept., Antler & Paw Labs)
-// Pure logic for cwel to wire into index.html. Cells are [row, col], board 9x9.
+// Puppygirl vs Jelenie modes (Antler & Paw Labs)
+// Parametric mode catalog: every mode is data, index.html is the engine.
+// Params: deer, hearts, bonesToWin, boneCount, dashCd (s), playerSpeed,
+// deerSpeed, chargeEvery (factor, lower = more often), chargeSpeed,
+// telegraph (s), invuln (s), boneLifetime (s), goldenChance, goldenValue,
+// night, fog:[color,near,far], mirror, survival, internEvery (s), deerScale.
 
 export const PVJ_MODES = [
-  { id: "classic", name: "Klasyk", desc: "5 kości, 4 jelenie, 3 serca, dash co 3 tury." },
-  { id: "bone-rush", name: "Bone Rush", desc: "Kości znikają po 12 turach i pojawiają się w nowym miejscu. Nie zwlekaj." },
-  { id: "stampede", name: "Szarża stada", desc: "Jelenie szarżują co 2 tury zamiast co 4, ale puppygirl ma dash co 2 tury." },
-  { id: "night-forest", name: "Nocny las", desc: "Widać tylko pola w promieniu 3 od puppygirl. Jelenie słychać, nie widać." },
-  { id: "golden-bone", name: "Złota kość", desc: "Jedna złota kość warta 3, jelenie biegną do niej tak jak ty." },
-  { id: "survival", name: "Przetrwanie", desc: "Bez limitu kości: co 10 tur dokłada się jeleń, wynik to przeżyte tury." },
-  { id: "mirror", name: "Lustrzany las", desc: "Sterowanie odwrócone lewo-prawo. Zarząd nie ponosi odpowiedzialności." },
-  { id: "intern", name: "Tryb stażysty", desc: "frankenstein-jr losowo teleportuje jedną kość co 6 tur. Geniusz albo katastrofa." },
+  { id:"classic", name:"🌿 Classic", desc:"Collect 12 bones, dodge 5 deer, 5 hearts. The meadow as intended.", params:{} },
+  { id:"bone-rush", name:"🦴 Bone Rush", desc:"Bones vanish after 12s and respawn elsewhere. No dawdling.", params:{boneLifetime:12} },
+  { id:"stampede", name:"🦌 Stampede", desc:"Deer charge twice as often, but your dash recharges faster.", params:{chargeEvery:0.5,dashCd:1.4} },
+  { id:"night-forest", name:"🌙 Night Forest", desc:"Darkness and short vision. You hear the deer before you see them.", params:{night:true} },
+  { id:"golden-bone", name:"🌟 Golden Bone", desc:"Golden bones worth 3 appear often. The herd wants them too.", params:{goldenChance:0.5,goldenValue:3} },
+  { id:"survival", name:"☠️ Survival", desc:"Endless bones; another deer joins every 30s. How long can you last?", params:{survival:true,bonesToWin:Infinity} },
+  { id:"mirror", name:"🪞 Mirror Forest", desc:"Left/right controls are inverted. Management accepts no responsibility.", params:{mirror:true} },
+  { id:"intern", name:"🧑‍🎓 Intern Mode", desc:"frankenstein-jr randomly teleports a bone every 12s. Genius or catastrophe.", params:{internEvery:12} },
+  // --- SWARM batch: +20 parametric modes (2026-12-25) ---
+  { id:"blizzard", name:"❄️ Blizzard", desc:"Snow fog, slippery slow deer, but bones are scarce: collect 10.", params:{fog:[0xdfeaf5,10,42],deerSpeed:0.8,bonesToWin:10,boneCount:4} },
+  { id:"heatwave", name:"🔥 Heatwave", desc:"Everyone is fast and grumpy. Charges come often, dash is quick.", params:{deerSpeed:1.2,chargeEvery:0.7,dashCd:1.6,playerSpeed:1.1} },
+  { id:"zen-meadow", name:"🧘 Zen Meadow", desc:"Three gentle deer, 8 hearts, 8 bones. Breathe in, collect, breathe out.", params:{deer:3,hearts:8,bonesToWin:8,deerSpeed:0.75,chargeEvery:1.6} },
+  { id:"hardcore", name:"💀 Hardcore", desc:"8 deer, 3 hearts, 15 bones, long dash cooldown. No mercy.", params:{deer:8,hearts:3,bonesToWin:15,dashCd:3,deerSpeed:1.1} },
+  { id:"tiny-herd", name:"🐣 Tiny Herd", desc:"Only 2 deer, but they are very fast and charge constantly.", params:{deer:2,deerSpeed:1.35,chargeEvery:0.55,chargeSpeed:1.15} },
+  { id:"mega-herd", name:"🦌🦌 Mega Herd", desc:"10 deer defend the meadow. 7 hearts, because you will need them.", params:{deer:10,hearts:7,bonesToWin:12} },
+  { id:"bone-feast", name:"🍖 Bone Feast", desc:"Bones everywhere (10 at once), collect 20 before the herd notices.", params:{boneCount:10,bonesToWin:20,deer:6} },
+  { id:"one-heart", name:"💔 One Heart", desc:"One hit and it is over. 8 bones, slow dash, long telegraphs.", params:{hearts:1,bonesToWin:8,dashCd:2.8,telegraph:1.3,invuln:3} },
+  { id:"dash-dancer", name:"💨 Dash Dancer", desc:"Dash recharges in 0.7s. Dance through every charge.", params:{dashCd:0.7,chargeEvery:0.65,deer:6} },
+  { id:"slow-mo", name:"🐌 Slow-Mo", desc:"The whole meadow moves in slow motion. Relaxing, until it is not.", params:{playerSpeed:0.65,deerSpeed:0.6,chargeSpeed:0.6,telegraph:1.6} },
+  { id:"turbo", name:"🚀 Turbo", desc:"Puppygirl and deer at turbo speed. 10 bones, blink and miss.", params:{playerSpeed:1.35,deerSpeed:1.25,chargeSpeed:1.2,bonesToWin:10,dashCd:1.8} },
+  { id:"foggy-dawn", name:"🌫️ Foggy Dawn", desc:"Thick dawn fog, 6 deer somewhere inside it. Follow the bones' glow.", params:{fog:[0xc8d4dc,6,30],deer:6} },
+  { id:"golden-rush", name:"🏆 Golden Rush", desc:"Almost every bone is golden (+3). Collect 18 points fast.", params:{goldenChance:0.8,goldenValue:3,bonesToWin:18,deer:6,chargeEvery:0.8} },
+  { id:"mirror-stampede", name:"🪞🦌 Mirror Stampede", desc:"Inverted controls AND constant charges. Good luck, brain.", params:{mirror:true,chargeEvery:0.55,dashCd:1.5,hearts:6} },
+  { id:"intern-chaos", name:"🧑‍🔬 Intern Chaos", desc:"The intern teleports a bone every 5s and bones expire in 15s.", params:{internEvery:5,boneLifetime:15} },
+  { id:"boss-deer", name:"👑 Boss Deer", desc:"One giant boss deer, huge and fast. Collect 10 bones under its nose.", params:{deer:1,deerScale:1.9,deerSpeed:1.15,chargeSpeed:1.25,bonesToWin:10,hearts:6} },
+  { id:"speedrun", name:"⏱️ Speedrun", desc:"Only 6 bones, but 7 fast deer. Fastest clear wins bragging rights.", params:{bonesToWin:6,deer:7,deerSpeed:1.15,playerSpeed:1.15,dashCd:1.6} },
+  { id:"endless-feast", name:"♾️ Endless Feast", desc:"Survival with a feast: 8 bones at once, a deer joins every 30s.", params:{survival:true,bonesToWin:Infinity,boneCount:8,hearts:6} },
+  { id:"glass-cannon", name:"🔮 Glass Cannon", desc:"2 hearts, super fast puppygirl, golden bones worth 5. Collect 15.", params:{hearts:2,playerSpeed:1.3,goldenChance:0.4,goldenValue:5,bonesToWin:15} },
+  { id:"cozy", name:"☕ Cozy", desc:"4 slow deer, 10 hearts, 6 bones, short dash cooldown. Pure comfort.", params:{deer:4,hearts:10,bonesToWin:6,deerSpeed:0.7,chargeEvery:1.8,dashCd:1.2} },
 ];
 
 export function modeConfig(id) {
-  const base = { deer: 4, hearts: 3, dashCooldown: 3, chargeEvery: 4,
-                 boneLifetime: Infinity, bonesToWin: 5, visionRadius: Infinity,
-                 mirror: false, survival: false };
-  switch (id) {
-    case "bone-rush": return { ...base, boneLifetime: 12 };
-    case "stampede": return { ...base, chargeEvery: 2, dashCooldown: 2 };
-    case "night-forest": return { ...base, visionRadius: 3 };
-    case "golden-bone": return { ...base, goldenBoneValue: 3 };
-    case "survival": return { ...base, bonesToWin: Infinity, survival: true };
-    case "mirror": return { ...base, mirror: true };
-    case "intern": return { ...base, internTeleportEvery: 6 };
-    default: return base;
-  }
+  const base = { deer:5, hearts:5, bonesToWin:12, boneCount:5, dashCd:2.2,
+    playerSpeed:1, deerSpeed:1, chargeEvery:1, chargeSpeed:1, telegraph:0.9,
+    invuln:2.2, boneLifetime:Infinity, goldenChance:0, goldenValue:3,
+    night:false, fog:null, mirror:false, survival:false, internEvery:0, deerScale:1,
+    // legacy fields kept for compatibility
+    dashCooldown:3, visionRadius:Infinity };
+  const m = PVJ_MODES.find(x => x.id === id);
+  return { ...base, ...(m ? m.params : {}) };
 }
 
-// Bone Rush, started and tested: a bone lives boneLifetime turns, then
-// respawns on a free cell. Returns the (possibly moved) bone and its age.
 export function ageBone(bone, age, occupied, N = 9, rng = Math.random) {
   const cfg = modeConfig("bone-rush");
   if (age + 1 < cfg.boneLifetime) return { bone, age: age + 1, respawned: false };
   const taken = new Set(occupied.map(p => p.join(",")));
   let cell;
-  do {
-    cell = [Math.floor(rng() * N), Math.floor(rng() * N)];
-  } while (taken.has(cell.join(",")) || (cell[0] === bone[0] && cell[1] === bone[1]));
+  do { cell = [Math.floor(rng() * N), Math.floor(rng() * N)]; }
+  while (taken.has(cell.join(",")) || (cell[0] === bone[0] && cell[1] === bone[1]));
   return { bone: cell, age: 0, respawned: true };
 }
-
-export function survivalDeerCount(turn, start = 4) {
-  return start + Math.floor(turn / 10);
-}
-
+export function survivalDeerCount(turn, start = 5) { return start + Math.floor(turn / 10); }
 export function visible(cell, puppy, radius) {
   if (!isFinite(radius)) return true;
-  return Math.abs(cell[0] - puppy[0]) + Math.abs(cell[1] - puppy[1]) <= radius;
+  return Math.abs(cell[0]-puppy[0]) + Math.abs(cell[1]-puppy[1]) <= radius;
 }
 
 // --- Swarm batch: twenty more ways for deer to ruin a puppygirl's day. ---

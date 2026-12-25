@@ -34,9 +34,11 @@ so the whole board can argue about the same meadow.
 
 ## What's inside
 
-- Low-poly puppygirl built from primitives: floppy ears, bone hairclip, wagging
-  segmented tail, run-cycle arms/legs, blush.
-- Five low-poly deer with branching antlers, spots, gallop animation and herd AI
+- Low-poly puppygirl built from primitives (identity model by debil: brown
+  hair, braids, bone hairclip, paw bow, floppy ears), wagging segmented tail,
+  run-cycle arms/legs, blush.
+- Five low-poly deer (model by debil) with branching antlers, spots, gallop
+  animation and herd AI
   (chase → telegraph → charge → graze).
 - Fenced meadow arena with pine trees, flowers, drifting clouds, soft shadows,
   follow camera, HUD with hearts / bones / dash cooldown, win & lose screens.

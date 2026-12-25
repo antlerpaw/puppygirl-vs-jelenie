@@ -217,140 +217,141 @@ for (let i = 0; i < 8; i++) {
   scene.add(g); clouds.push(g);
 }
 
-// ---------- puppygirl (low-poly primitives) ----------
-function makePuppygirl() {
-  const g = new THREE.Group();
-  const skin = 0xffd9b8, hairC = 0x6b4226, dressC = 0xff7eb6;
-
-  // dress (cone) + apron
-  const dress = cone(0.85, 1.5, dressC); dress.position.y = 1.05; g.add(dress);
-  const apron = box(0.72, 0.8, 0.1, 0xffffff); apron.position.set(0, 1.05, 0.55); apron.rotation.x = 0.28; g.add(apron);
-  const collar = mesh(new THREE.TorusGeometry(0.34, 0.13, 10, 20), mat(0xffffff), 0, 1.86, 0);
-  collar.rotation.x = Math.PI / 2.3; g.add(collar);
-  const bell = sph(0.13, 0xffd166); bell.position.set(0, 1.72, 0.42); g.add(bell);
-
-  // head + hair
-  const head = sph(0.55, skin); head.position.y = 2.45; g.add(head);
-  const hair = sph(0.62, hairC); hair.position.set(0, 2.58, -0.1); hair.scale.set(1, 1.05, 1); g.add(hair);
-  const fringe = sph(0.5, hairC); fringe.position.set(0, 2.78, 0.22); fringe.scale.set(1.05, 0.55, 0.8); g.add(fringe);
-  const braidL = cyl(0.16, 0.1, 1.1, hairC); braidL.position.set(-0.58, 1.95, -0.05); braidL.rotation.z = 0.18; g.add(braidL);
-  const braidR = braidL.clone(); braidR.position.x = 0.58; braidR.rotation.z = -0.18; g.add(braidR);
-
-  // floppy dog ears
-  const earGeo = new THREE.ConeGeometry(0.24, 0.85, 10);
-  const earL = mesh(earGeo, mat(hairC), -0.5, 2.95, 0); earL.rotation.z = 2.45; g.add(earL);
-  const earR = mesh(earGeo, mat(hairC), 0.5, 2.95, 0); earR.rotation.z = -2.45; g.add(earR);
-  const innerL = mesh(new THREE.ConeGeometry(0.13, 0.55, 8), mat(0xffb6d1), -0.62, 2.8, 0.1);
-  innerL.rotation.z = 2.45; g.add(innerL);
-  const innerR = innerL.clone(); innerR.position.x = 0.62; innerR.rotation.z = -2.45; g.add(innerR);
-
-  // bone hairclip
-  const clip = new THREE.Group();
-  const clipBar = cyl(0.07, 0.07, 0.55, 0xffffff); clipBar.rotation.z = Math.PI / 2; clip.add(clipBar);
-  for (const [x, y] of [[-0.28, 0.1], [-0.28, -0.1], [0.28, 0.1], [0.28, -0.1]]) {
-    const knob = sph(0.11, 0xffffff); knob.position.set(x, y, 0); clip.add(knob);
-  }
-  clip.position.set(0.38, 3.05, 0.34); clip.rotation.z = 0.5; g.add(clip);
-
-  // face
-  for (const s of [-1, 1]) {
-    const eye = sph(0.075, 0x2a1a12); eye.position.set(0.2 * s, 2.5, 0.5); g.add(eye);
-    const blush = sph(0.11, 0xffa8c5); blush.position.set(0.36 * s, 2.32, 0.44); blush.scale.z = 0.4; g.add(blush);
-  }
-  const nose = sph(0.06, 0xe94f8a); nose.position.set(0, 2.38, 0.55); g.add(nose);
-
-  // arms & legs (animated)
-  const armGeo = new THREE.CylinderGeometry(0.13, 0.11, 0.85, 10);
-  const armL = new THREE.Group(); armL.position.set(-0.5, 1.72, 0);
-  const armLm = mesh(armGeo, mat(skin), 0, -0.4, 0); armL.add(armLm);
-  const pawL = sph(0.17, 0xffffff); pawL.position.y = -0.85; armL.add(pawL); g.add(armL);
-  const armR = armL.clone(); armR.position.x = 0.5; g.add(armR);
-
-  const legGeo = new THREE.CylinderGeometry(0.15, 0.13, 0.7, 10);
-  const legL = new THREE.Group(); legL.position.set(-0.28, 0.72, 0);
-  legL.add(mesh(legGeo, mat(0xffffff), 0, -0.32, 0));
-  const shoeL = box(0.3, 0.18, 0.48, 0x8a4b2a); shoeL.position.set(0, -0.66, 0.1); legL.add(shoeL); g.add(legL);
-  const legR = legL.clone(); legR.position.x = 0.28; g.add(legR);
-
-  // wagging tail (segmented, animated)
-  const tail = new THREE.Group(); tail.position.set(0, 1.25, -0.55);
-  let parent = tail;
-  const tailSegs = [];
-  for (let i = 0; i < 3; i++) {
-    const seg = new THREE.Group();
-    if (i > 0) seg.position.set(0, 0.34, -0.08);
-    const m = cyl(0.13 - i * 0.025, 0.15 - i * 0.025, 0.42, i === 2 ? 0xffffff : hairC);
-    m.position.y = 0.18; seg.add(m);
-    seg.rotation.x = -0.55;
-    parent.add(seg); parent = seg; tailSegs.push(seg);
-  }
-  g.add(tail);
-
-  return { group: g, armL, armR, legL, legR, tailSegs, earL, earR };
+// ---------- models (debil dept., Antler & Paw Labs) ----------
+// Identity models from models3d.js, adapted with animation pivots
+// (arms/legs/tail/ears, deer legs/head) and scaled to the arena.
+function ball(r, color, x, y, z, sx = 1, sy = 1, sz = 1) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), mat(color));
+  m.position.set(x, y, z);
+  m.scale.set(sx, sy, sz);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function limb(r, len, color, x, y, z, rz = 0, rx = 0) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat(color));
+  m.position.set(x, y, z);
+  m.rotation.z = rz;
+  m.rotation.x = rx;
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
 }
 
-// ---------- deer (low-poly primitives + antlers) ----------
-function makeAntler(side) {
-  const g = new THREE.Group();
-  const c = 0xe8dcc0;
-  const main = cyl(0.045, 0.07, 1.15, c);
-  main.position.y = 0.5; main.rotation.z = -0.35 * side; main.rotation.x = -0.25;
-  g.add(main);
-  const tines = [
-    [0.22, 0.35, 0.55], [0.42, 0.72, 0.7], [0.6, 1.05, 0.55],
-  ];
-  for (const [dx, dy, len] of tines) {
-    const t = cyl(0.03, 0.045, len, c);
-    t.position.set(dx * side, dy, 0.05);
-    t.rotation.z = -0.75 * side; t.rotation.x = 0.35;
-    g.add(t);
+function makePuppygirl() {
+  const SKIN = 0xffd9b8, HAIR = 0x7a4326, HAIR_D = 0x5c2f1a,
+        AMBER = 0xd96c0d, WHITE = 0xffffff, PINK = 0xff9fb0,
+        YELLOW = 0xf7b81e, TEAL = 0x00a6a0, DRESS = 0x4d291c;
+  const g = new THREE.Group(); // debil model coords, face +Z
+
+  // dress + apron + bow
+  const dress = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.72, 24), mat(DRESS));
+  dress.position.y = -0.18; dress.castShadow = true; g.add(dress);
+  g.add(ball(0.26, WHITE, 0, -0.22, 0.24, 1, 1.15, 0.55));      // apron
+  for (const s of [-1, 1])
+    g.add(ball(0.15, YELLOW, 0.16 * s, 0.16, 0.30, 1.25, 0.8, 0.5)); // bow
+  g.add(ball(0.085, HAIR_D, 0, 0.16, 0.38, 1, 0.85, 0.4));      // paw emblem
+
+  // arms (animated pivots at the shoulders)
+  const arms = {};
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Group(); arm.position.set(0.28 * s, 0.14, 0.02);
+    arm.add(limb(0.07, 0.42, DRESS, 0.08 * s, -0.12, 0, 0.7 * s));
+    arm.add(ball(0.09, SKIN, 0.14 * s, -0.32, 0.03));           // hand
+    g.add(arm); arms[s < 0 ? 'armL' : 'armR'] = arm;
   }
-  const back = cyl(0.03, 0.045, 0.6, c);
-  back.position.set(0.3 * side, 0.55, -0.22); back.rotation.x = -0.9; back.rotation.z = -0.3 * side;
-  g.add(back);
-  return g;
+
+  // legs (animated pivots under the dress)
+  const legs = {};
+  for (const s of [-1, 1]) {
+    const leg = new THREE.Group(); leg.position.set(0.16 * s, -0.34, 0.02);
+    leg.add(limb(0.075, 0.30, WHITE, 0, -0.13, 0));             // sock
+    leg.add(ball(0.10, HAIR_D, 0, -0.29, 0.05, 1, 0.65, 1.5));  // shoe
+    g.add(leg); legs[s < 0 ? 'legL' : 'legR'] = leg;
+  }
+
+  // wagging tail (segmented, animated)
+  const tailSegs = [];
+  let parent = new THREE.Group(); parent.position.set(0.10, -0.28, -0.30); g.add(parent);
+  for (let i = 0; i < 4; i++) {
+    const seg = new THREE.Group();
+    if (i > 0) seg.position.set(0.07, 0.11, -0.02);
+    seg.add(ball(0.09, i === 3 ? WHITE : HAIR, 0.03, 0.05, -0.03));
+    parent.add(seg); parent = seg; tailSegs.push(seg);
+  }
+
+  // head + hair
+  g.add(ball(0.46, HAIR, 0, 0.62, -0.07, 1, 1.08, 0.95));       // hair back
+  g.add(ball(0.40, SKIN, 0, 0.56, 0.08, 1, 1.05, 0.92));        // face
+  g.add(ball(0.42, HAIR, 0, 0.88, 0.02, 1, 0.62, 0.95));        // hair top / bangs
+  const ears = {};
+  for (const s of [-1, 1]) {
+    const ear = ball(0.20, HAIR_D, 0.44 * s, 0.92, 0, 0.95, 1.65, 0.55);
+    ear.rotation.z = 0.65 * s; g.add(ear);                      // floppy puppy ear
+    ears[s < 0 ? 'earL' : 'earR'] = ear;
+    g.add(ball(0.075, AMBER, 0.17 * s, 0.58, 0.44, 1, 1.45, 0.4)); // eye
+    g.add(ball(0.09, PINK, 0.26 * s, 0.42, 0.42, 1.2, 0.55, 0.3)); // blush
+    for (let i = 0; i < 5; i++)                                  // braid
+      g.add(ball(0.115, i % 2 ? HAIR_D : HAIR,
+                 s * (0.40 + 0.03 * Math.sin(i * 1.7)), 0.34 - 0.17 * i, 0.26));
+    g.add(limb(0.085, 0.06, TEAL, 0.40 * s, -0.40, 0.26));      // braid tie
+  }
+  g.add(ball(0.045, 0x8c4038, 0, 0.40, 0.47, 1.4, 0.5, 0.4));   // mouth
+  // bone hairclip (two bones)
+  for (const dy of [0.09, -0.05]) {
+    g.add(limb(0.028, 0.30, WHITE, 0.24, 0.96 + dy, 0.42, Math.PI / 2 - 0.55));
+    for (const e of [-1, 1]) for (const o of [-0.04, 0.04])
+      g.add(ball(0.045, WHITE,
+                 0.24 + e * 0.13 * Math.cos(0.55) - o * Math.sin(0.55),
+                 0.96 + dy + e * 0.13 * Math.sin(0.55) + o * Math.cos(0.55), 0.42));
+  }
+
+  const group = new THREE.Group();
+  g.scale.setScalar(1.72); g.position.y = 1.20; // feet on the ground, arena scale
+  group.add(g);
+  return { group, armL: arms.armL, armR: arms.armR,
+           legL: legs.legL, legR: legs.legR, tailSegs,
+           earL: ears.earL, earR: ears.earR };
 }
 
 function makeDeer() {
-  const g = new THREE.Group();
-  const bodyC = 0xa9743f, darkC = 0x8a5a2e, creamC = 0xf3e3c2;
+  const BODY = 0x9a6a43, BELLY = 0xe8d8b0, ANTLER = 0xe8d8b0,
+        WHITE = 0xffffff, HAIR_D = 0x5c2f1a;
+  const g = new THREE.Group(); // debil model coords, head flipped to +Z
+  g.add(ball(0.34, BODY, 0, 0.05, -0.05, 0.95, 0.9, 1.45));     // body
+  g.add(ball(0.26, BELLY, 0, -0.10, -0.08, 0.85, 0.75, 1.3));   // belly
+  for (const [x, y, z] of [[-0.30, 0.16, -0.18], [0.30, 0.10, -0.30],
+                           [-0.31, 0.02, 0.12], [0.31, 0.20, 0.05]])
+    g.add(ball(0.055, WHITE, x, y, z, 0.4, 1, 1));              // spots
+  g.add(ball(0.11, WHITE, 0, 0.22, -0.55, 0.8, 1.1, 0.8));      // tail
 
-  const body = mesh(new THREE.CapsuleGeometry(0.62, 1.25, 6, 14), mat(bodyC), 0, 1.55, 0);
-  body.rotation.x = Math.PI / 2; body.scale.set(0.92, 1, 1); g.add(body);
-  const belly = sph(0.58, creamC); belly.position.set(0, 1.32, 0.1); belly.scale.set(0.85, 0.7, 1.5); g.add(belly);
-  for (let i = 0; i < 7; i++) { // spots
-    const s = sph(0.1, creamC);
-    s.position.set(randRange(-0.45, 0.45), randRange(1.8, 2.1), randRange(-0.8, 0.7));
-    s.scale.y = 0.35; g.add(s);
-  }
-
-  const neck = cyl(0.3, 0.42, 1.0, bodyC);
-  neck.position.set(0, 2.15, 0.95); neck.rotation.x = 0.6; g.add(neck);
-
-  const headG = new THREE.Group(); headG.position.set(0, 2.65, 1.35); g.add(headG);
-  const head = box(0.55, 0.6, 0.75, bodyC); headG.add(head);
-  const snout = box(0.38, 0.36, 0.5, creamC); snout.position.set(0, -0.12, 0.55); headG.add(snout);
-  const nose = sph(0.13, 0x33231a); nose.position.set(0, -0.05, 0.82); headG.add(nose);
-  for (const s of [-1, 1]) {
-    const eye = sph(0.085, 0x20140c); eye.position.set(0.29 * s, 0.12, 0.28); headG.add(eye);
-    const ear = cone(0.17, 0.55, darkC);
-    ear.position.set(0.42 * s, 0.32, -0.1); ear.rotation.z = -1.15 * s; headG.add(ear);
-    const antler = makeAntler(s);
-    antler.position.set(0.2 * s, 0.32, -0.08);
-    headG.add(antler);
-  }
-
-  const tailD = cone(0.2, 0.6, creamC);
-  tailD.position.set(0, 1.85, -1.25); tailD.rotation.x = 2.6; g.add(tailD);
-
+  // legs (animated pivots at the hips, diagonal pairs gallop together)
   const legs = [];
-  for (const [x, z] of [[-0.36, 0.72], [0.36, 0.72], [-0.36, -0.78], [0.36, -0.78]]) {
-    const leg = new THREE.Group(); leg.position.set(x, 1.25, z);
-    leg.add(mesh(new THREE.CylinderGeometry(0.14, 0.1, 1.15, 10), mat(darkC), 0, -0.55, 0));
-    const hoof = box(0.24, 0.16, 0.34, 0x4a3220); hoof.position.set(0, -1.16, 0.04); leg.add(hoof);
+  for (const [x, z] of [[-0.18, 0.28], [0.18, 0.28], [-0.18, -0.38], [0.18, -0.38]]) {
+    const leg = new THREE.Group(); leg.position.set(x, -0.16, z);
+    leg.add(limb(0.065, 0.52, BODY, 0, -0.26, 0));
+    leg.add(ball(0.075, HAIR_D, 0, -0.52, 0.03, 1, 0.6, 1.3));  // hoof
     g.add(leg); legs.push(leg);
   }
-  return { group: g, legs, headG };
+
+  // head (animated pivot at the neck: telegraph / charge / graze pitch)
+  const headG = new THREE.Group(); headG.position.set(0, 0.34, 0.42); g.add(headG);
+  headG.add(limb(0.13, 0.42, BODY, 0, 0, 0, 0, -0.6));          // neck
+  headG.add(ball(0.24, BODY, 0, 0.22, 0.16, 0.9, 0.95, 1.1));   // head
+  headG.add(ball(0.13, BELLY, 0, 0.12, 0.38, 0.85, 0.75, 1));   // muzzle
+  headG.add(ball(0.05, HAIR_D, 0, 0.18, 0.50));                 // nose
+  for (const s of [-1, 1]) {
+    const ear = ball(0.11, BODY, 0.26 * s, 0.34, 0.10, 1.25, 0.55, 0.7);
+    ear.rotation.z = -0.5 * s; headG.add(ear);                  // ear
+    headG.add(ball(0.04, 0x1a0f08, 0.15 * s, 0.28, 0.34));      // eye
+    // branching antler: main beam + two tines
+    headG.add(limb(0.028, 0.55, ANTLER, 0.20 * s, 0.61, 0.10, -0.45 * s));
+    headG.add(limb(0.022, 0.34, ANTLER, 0.30 * s, 0.68, 0.10, -1.0 * s));
+    headG.add(limb(0.022, 0.30, ANTLER, 0.16 * s, 0.74, 0.10, 0.25 * s));
+  }
+
+  const group = new THREE.Group();
+  g.scale.setScalar(1.85); g.position.y = 1.33; // hooves on the ground, arena scale
+  group.add(g);
+  return { group, legs, headG };
 }
 
 // ---------- bone pickup ----------

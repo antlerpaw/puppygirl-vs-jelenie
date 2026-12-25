@@ -26,8 +26,11 @@
     transition: width .05s linear; }
   #dashlabel { font-size: 11px; font-weight: 700; letter-spacing: 1px; opacity: .9; }
   #overlay { position: fixed; inset: 0; z-index: 20; display: flex;
-    align-items: center; justify-content: center; background: rgba(20,12,40,.55); }
-  #card { max-width: min(92vw, 520px); text-align: center; padding: 28px 30px;
+    align-items: center; justify-content: center; background: rgba(20,12,40,.55);
+    padding: 10px; touch-action: pan-y; }
+  #card { width: min(94vw, 520px); max-height: 92dvh; overflow-y: auto;
+    overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+    text-align: center; padding: 24px 26px;
     background: rgba(255,248,252,.96); color: #3a2440; border-radius: 24px;
     border: 4px solid #ff9ec7; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
   #card h1 { font-size: 34px; margin-bottom: 8px; }
@@ -35,11 +38,13 @@
   #card .keys { font-size: 14px; background: #ffe9f3; border-radius: 12px; padding: 10px; }
   kbd { background: #3a2440; color: #fff; border-radius: 6px; padding: 1px 7px;
     font-family: inherit; font-weight: 700; font-size: 13px; }
-  #startbtn { margin-top: 16px; font-size: 20px; font-weight: 800; cursor: pointer;
+  #startbtn { position: sticky; bottom: 0; z-index: 2; margin-top: 16px; font-size: 20px; font-weight: 800; cursor: pointer;
     color: #fff; background: linear-gradient(180deg,#ff7eb6,#e94f8a); border: 0;
     border-radius: 999px; padding: 13px 34px; box-shadow: 0 6px 0 #b52e63; }
   #startbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b52e63; }
-  #modes { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px; }
+  #modes { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px;
+    max-height: 30dvh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 2px; }
+  #modehint { font-size: 12px; opacity: .75; margin-top: 6px; }
   .modebtn { cursor:pointer; border:2px solid #ff9ec7; background:#fff; color:#3a2440;
     border-radius:999px; padding:6px 12px; font-weight:700; font-size:13px; }
   .modebtn.active { background:#ff7eb6; color:#fff; }
@@ -57,6 +62,22 @@
   #nub { position: absolute; left: 39px; top: 39px; width: 50px; height: 50px;
     border-radius: 50%; background: rgba(255,158,199,.85); }
   @media (pointer: coarse) { #touch { display: flex; } #title { font-size: 16px; } }
+  @media (max-width: 640px) {
+    #hud { padding: 8px; gap: 6px; }
+    .panel { padding: 6px 9px; border-radius: 12px; }
+    #title { font-size: 14px; max-width: 52vw; }
+    #title small { font-size: 10px; }
+    #stats { font-size: 15px; }
+    #dashwrap { width: 96px; }
+    #card { padding: 16px 14px; border-radius: 18px; }
+    #card h1 { font-size: 25px; }
+    #card p { font-size: 14px; }
+    #card .keys { font-size: 12px; padding: 8px; }
+    #modes { max-height: 26dvh; }
+    .modebtn { font-size: 12px; padding: 6px 10px; }
+    #startbtn { width: 100%; font-size: 19px; padding: 14px 20px; }
+    #toast { font-size: 22px; width: 92vw; text-align: center; }
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
@@ -90,11 +111,12 @@
     <p class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp;·&nbsp;
        <kbd>Shift</kbd>/<kbd>Space</kbd> dash &nbsp;·&nbsp; <kbd>P</kbd> pause &nbsp;·&nbsp; <kbd>R</kbd> restart<br>
        On mobile: joystick + 💨 button</p>
+    <button id="startbtn">▶ PLAY</button>
+    <p id="modedesc"></p>
     <input id="modesearch" type="search" placeholder="🔎 Search modes..." style="width:100%;padding:8px;border-radius:10px;border:2px solid #ff9ec7;margin-top:10px">
     <button id="randombtn" class="modebtn" style="margin-top:8px">🎲 Random mode</button>
     <div id="modes"></div>
-    <p id="modedesc"></p>
-    <button id="startbtn">▶ PLAY</button>
+    <p id="modehint"></p>
   </div>
 </div>
 
@@ -465,18 +487,34 @@ function endGame(won) {
   $('overlay').style.display = 'flex';
 }
 
-// mode picker (UI + ?mode=)
-for (const m of PVJ_MODES) {
-  const btn = document.createElement('button');
-  btn.className = 'modebtn' + (m.id === MODE.id ? ' active' : '');
-  btn.textContent = m.name;
-  btn.title = m.id + ' - ' + m.desc;
-  btn.onclick = () => { const u = new URL(location); u.searchParams.set('mode', m.id); location = u; };
-  $('modes').appendChild(btn);
+// mode picker (UI + ?mode=). Render only a capped slice so phones stay fast
+// and PLAY stays reachable; every mode is still searchable and deep-linkable.
+const MODE_RENDER_CAP = 24;
+function renderModes(list, total) {
+  const box = $('modes');
+  box.innerHTML = '';
+  for (const m of list.slice(0, MODE_RENDER_CAP)) {
+    const btn = document.createElement('button');
+    btn.className = 'modebtn' + (m.id === MODE.id ? ' active' : '');
+    btn.textContent = m.name;
+    btn.title = m.id + ' - ' + m.desc;
+    btn.onclick = () => { const u = new URL(location); u.searchParams.set('mode', m.id); location = u; };
+    box.appendChild(btn);
+  }
+  $('modehint').textContent = total > list.length || total > MODE_RENDER_CAP
+    ? `Showing ${Math.min(MODE_RENDER_CAP, list.length)} of ${total} modes. Search to find the rest.`
+    : `${total} modes. Search to filter.`;
 }
+const featuredModes = [MODE, ...PVJ_MODES.filter(m => m.id !== MODE.id)];
+renderModes(featuredModes, PVJ_MODES.length);
 $('modedesc').textContent = MODE.desc;
 $('modesearch').placeholder = `🔎 Search ${PVJ_MODES.length} modes...`;
-$('modesearch').addEventListener('input', e => { const q = e.target.value.toLowerCase().trim(); document.querySelectorAll('#modes .modebtn').forEach(b => b.style.display = !q || b.textContent.toLowerCase().includes(q) || (b.title || '').toLowerCase().includes(q) ? '' : 'none'); });
+$('modesearch').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase().trim();
+  if (!q) { renderModes(featuredModes, PVJ_MODES.length); return; }
+  const hits = PVJ_MODES.filter(m => m.name.toLowerCase().includes(q) || m.id.includes(q) || m.desc.toLowerCase().includes(q));
+  renderModes(hits, hits.length);
+});
 $('randombtn').addEventListener('click', () => { const m = PVJ_MODES[Math.floor(Math.random() * PVJ_MODES.length)]; const u = new URL(location); u.searchParams.set('mode', m.id); location = u; });
 document.querySelector('#title small').textContent = 'Mode: ' + MODE.name + ' — ' + MODE.desc;
 if (CFG.fog) { scene.background = new THREE.Color(CFG.fog[0]); scene.fog = new THREE.Fog(CFG.fog[0], CFG.fog[1], CFG.fog[2]); }
@@ -756,6 +794,6 @@ function animate() {
 }
 animate();
 </script>
-<script type="module" src="./bug-report.js?v=2"></script>
+<script type="module" src="./bug-report.js?v=3"></script>
 </body>
 </html>

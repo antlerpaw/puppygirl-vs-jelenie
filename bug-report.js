@@ -28,7 +28,9 @@ css.textContent = `
  color:#fff;background:linear-gradient(180deg,#ff7eb6,#e94f8a);box-shadow:0 4px 0 #b52e63}
 .bugact.alt{background:#3a2440;box-shadow:0 4px 0 #1d1226}
 #bugstatus{font-size:13px;min-height:18px;font-weight:700}
-#bugshot{width:100%;border:2px solid #ff9ec7;border-radius:12px;margin:6px 0;display:block;min-height:80px;background:#ffe9f3}`;
+#bugshot{width:100%;border:2px solid #ff9ec7;border-radius:12px;margin:6px 0;display:block;min-height:80px;background:#ffe9f3}
+@media (max-width:640px){#bugbtn{right:12px;bottom:104px;width:48px;height:48px;font-size:22px}
+#bugwrap{padding:10px;touch-action:pan-y}#bugcard{max-height:92dvh;overflow-y:auto;touch-action:pan-y;padding:16px}}`;
 document.head.appendChild(css);
 
 const btn = document.createElement('button');

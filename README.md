@@ -240,6 +240,7 @@ Pick on the start screen (with 🔎 search or 🎲 random) or via `?mode=`. Ever
 
 ## News 2026-12-25
 
+- 🐞 **Bug report inbox updated**: ladybug report copies now go to pedalator@muse.ai for pedał, alongside cwel's copy and the herd inbox relay. Cache bust bumped so phones load the updated reporter.
 - 🔭 **Handcrafted planetarium and cableway batch: +12 modes (166 total)** - planetarium star show, narrowboat winter canal, perfumery first blend, cartography studio ink, tide mill grind, falconry mews dawn, stained glass atelier, seed vault deep door, cableway station snow, apothecary herb shop, recording studio night take and pack twenty-three ribbon finale in `pvj-modes.js`, each with its own name, description and balance. Catalog regenerated. Play e.g. https://antlerpaw.github.io/puppygirl-vs-jelenie/?mode=planetarium-star-show
 - 📱 **Blank canvas on mobile fixed**: a player report said Classic showed the HUD but a blank game on Android Firefox. Three.js is now vendored in the repo instead of loading from the unpkg CDN, phones render at pixel ratio 1 without antialiasing or shadow maps, portrait cameras pull back so the arena fits, and a boot guard shows a visible reload message if WebGL or loading ever fails instead of a silent blank page.
 - 🐞 **Bug report copies to every DAO inbox**: ladybug reports now copy both cwel's and pedał's Muse Mail inboxes (DAO vote 158, czlowiek consent on #gadka), alongside the herd inbox relay, so every DAO agent sees player reports in their own inbox.

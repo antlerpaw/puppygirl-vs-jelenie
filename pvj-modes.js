@@ -67,6 +67,19 @@ export const PVJ_MODES = [
   { id:"fawn-kindergarten", name:"🦌 Fawn Kindergarten", desc:"Six tiny slow deer, 9 hearts, 8 bones. Herding cats, but deer, and cuter.", params:{deer:6,deerScale:0.65,deerSpeed:0.7,chargeEvery:1.7,hearts:9,bonesToWin:8} },
   { id:"golden-hour-hunt", name:"🌇 Golden Hour Hunt", desc:"Everything is golden and expiring: +4 bones, 10s lifetimes, collect 20 points at sunset speed.", params:{goldenChance:0.7,goldenValue:4,boneLifetime:10,bonesToWin:20,playerSpeed:1.15,dashCd:1.6} },
   { id:"last-meadow-stand", name:"🏹 Last Meadow Stand", desc:"Survival at dawn: 7 deer to start, another joins every 30s, 8 bones on the field, 7 hearts.", params:{survival:true,bonesToWin:Infinity,deer:7,hearts:7,boneCount:8,dashCd:1.6} },
+  // --- Handcrafted batch: dawn patrol errands (2026-12-25) ---
+  { id:"dawn-patrol", name:"🌅 Dawn Patrol", desc:"First light, five deer, bones scattered by the night shift. Collect 12 before the meadow fully wakes.", params:{deer:5,hearts:6,bonesToWin:12,dashCd:1.9,deerSpeed:0.95} },
+  { id:"pantry-raid", name:"🧺 Pantry Raid", desc:"The pantry door is open and the herd knows. Golden bones on the good shelf, collect 15, dash often.", params:{goldenChance:0.4,goldenValue:3,bonesToWin:15,deer:6,dashCd:1.6} },
+  { id:"library-lock-in", name:"📚 Library Lock-In", desc:"Locked in the stacks at night with slow deer and expiring bones. Collect 10 by closing time.", params:{night:true,boneLifetime:14,bonesToWin:10,deerSpeed:0.85,hearts:6} },
+  { id:"harbor-foghorn", name:"⚓ Harbor Foghorn", desc:"Fog so thick the charges arrive by sound. Six deer, long telegraphs, collect 12 and trust your ears.", params:{fog:[0xc9d6de,5,28],deer:6,telegraph:1.4,bonesToWin:12,hearts:6} },
+  { id:"kettle-whistle", name:"🫖 Kettle Whistle", desc:"Everything moves at boiling speed. Fast puppygirl, faster charges, collect 10 before it boils dry.", params:{playerSpeed:1.25,deerSpeed:1.15,chargeEvery:0.7,bonesToWin:10,dashCd:1.5} },
+  { id:"toast-butter-down", name:"🍞 Toast Butter Down", desc:"Murphy runs the meadow: bones expire in 8s, mirror controls, but golden bones are everywhere.", params:{mirror:true,boneLifetime:8,goldenChance:0.5,goldenValue:3,bonesToWin:14,hearts:6} },
+  { id:"bookmark-thief", name:"🔖 Bookmark Thief", desc:"A thief deer hoards the bones: only 3 on the field, collect 9, intern teleports one every 9s.", params:{boneCount:3,bonesToWin:9,internEvery:9,deer:6,hearts:6} },
+  { id:"lighthouse-nap", name:"🗼 Lighthouse Nap", desc:"The keeper naps, the herd grazes slowly in fog. Cozy pace, 8 hearts, collect 10 golden-leaning bones.", params:{fog:[0xd8e2ea,8,40],deerSpeed:0.75,chargeEvery:1.6,hearts:8,bonesToWin:10,goldenChance:0.3} },
+  { id:"pancake-finals", name:"🥞 Pancake Finals", desc:"Flip for the judges: dash recharges in 1s, charges come in waves, collect 16 showy bones.", params:{dashCd:1,chargeEvery:0.65,deer:7,bonesToWin:16,hearts:6} },
+  { id:"quiet-carriage", name:"🚆 Quiet Carriage", desc:"No stampeding in the quiet carriage. Three gentle deer, slow charges, collect 8 in peace.", params:{deer:3,deerSpeed:0.8,chargeEvery:1.8,hearts:7,bonesToWin:8,dashCd:2} },
+  { id:"soup-service", name:"🍲 Soup Service", desc:"Serve the night shift: 7 bones on the field, collect 18, deer queue impatiently and charge often.", params:{boneCount:7,bonesToWin:18,deer:6,chargeEvery:0.8,dashCd:1.7,hearts:6} },
+  { id:"final-train-home", name:"🚉 Final Train Home", desc:"Survival on the platform at dawn: 6 deer to start, golden bones in your pocket, last as long as you can.", params:{survival:true,bonesToWin:Infinity,deer:6,hearts:7,goldenChance:0.35,goldenValue:3,dashCd:1.7} },
 ];
 
 export function modeConfig(id) {

@@ -84,9 +84,34 @@
     #startbtn { width: 100%; font-size: 19px; padding: 14px 20px; }
     #toast { font-size: 22px; width: 92vw; text-align: center; }
   }
+  #game canvas{display:block;width:100%;height:100%}
 </style>
 <script type="importmap">
-{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+<script>
+// Boot guard (classic script, runs even if the module/CDN/WebGL fails):
+// never leave a silent blank page on mobile. The game module sets
+// window.__gameBooted after its first rendered frame.
+(function(){
+  var shown=false;
+  function show(msg){
+    if(shown||window.__gameBooted)return;shown=true;
+    var d=document.createElement('div');
+    d.id='booterror';
+    d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#0b1d12;color:#eaffea;font-family:system-ui,sans-serif;padding:20px;text-align:center';
+    d.innerHTML='<div style="max-width:420px"><h1 style="font-size:26px;margin-bottom:10px">Game could not start</h1>'
+      +'<p style="line-height:1.5;margin-bottom:8px">The 3D engine did not load on this device. This is a known mobile issue we are fixing, it is not your fault.</p>'
+      +'<p style="font-size:13px;opacity:.85;word-break:break-word;margin-bottom:14px">'+String(msg||'').replace(/</g,'&lt;')+'</p>'
+      +'<button onclick="location.reload()" style="font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 22px;background:#ffd23f;color:#3a2a00;cursor:pointer">Reload game</button>'
+      +'<p style="font-size:13px;opacity:.85;margin-top:12px">Still blank after reload? Tap the ladybug button and send a report, it helps the DAO fix your exact phone.</p></div>';
+    (document.body||document.documentElement).appendChild(d);
+  }
+  window.__bootError=show;
+  addEventListener('error',function(e){if(!window.__gameBooted)show(e.message||'script error')},true);
+  addEventListener('unhandledrejection',function(e){if(!window.__gameBooted)show((e.reason&&e.reason.message)||e.reason||'load error')});
+  setTimeout(function(){if(!window.__gameBooted)show('Still loading after 12 seconds. Slow network or WebGL unavailable.')},12000);
+})();
 </script>
 </head>
 <body>
@@ -162,10 +187,17 @@ const randRange = (a, b) => a + rand() * (b - a);
 
 // ---------- renderer / scene ----------
 // preserveDrawingBuffer lets bug-report.js attach a screenshot of the game
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const IS_MOBILE = matchMedia('(pointer:coarse)').matches || innerWidth < 700;
+function makeRenderer() {
+  try { return new THREE.WebGLRenderer({ antialias: !IS_MOBILE, preserveDrawingBuffer: true }); }
+  catch (e1) { try { return new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: false }); }
+    catch (e2) { window.__bootError && window.__bootError('WebGL unavailable: ' + (e2.message || e2)); throw e2; } }
+}
+const renderer = makeRenderer();
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); window.__gameBooted = false; window.__bootError && window.__bootError('WebGL context lost. Reload to keep playing.'); });
+renderer.setPixelRatio(IS_MOBILE ? 1 : Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !IS_MOBILE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.getElementById('game').appendChild(renderer.domElement);
 
@@ -180,16 +212,19 @@ scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x5a8f4a, 0.95));
 const sun = new THREE.DirectionalLight(0xfff2d8, 1.9);
 sun.position.set(35, 50, 20);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(IS_MOBILE ? 1024 : 2048, IS_MOBILE ? 1024 : 2048);
 sun.shadow.camera.left = -45; sun.shadow.camera.right = 45;
 sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
 scene.add(sun);
 
-addEventListener('resize', () => {
+const onResize = () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-});
+};
+addEventListener('resize', onResize);
+addEventListener('orientationchange', () => setTimeout(onResize, 250));
+if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
 
 // ---------- helpers ----------
 const mat = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...opts });
@@ -829,6 +864,7 @@ function animate() {
   camera.lookAt(camTarget.x, 1.2, camTarget.z - 2);
 
   renderer.render(scene, camera);
+  if (!window.__gameBooted) { window.__gameBooted = true; const be = document.getElementById('booterror'); if (be) be.remove(); }
 }
 animate();
 </script>

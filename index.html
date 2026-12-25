@@ -125,7 +125,8 @@ function rand() { seed = Math.imul(seed ^ (seed >>> 15), 2246822519); seed ^= se
 const randRange = (a, b) => a + rand() * (b - a);
 
 // ---------- renderer / scene ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// preserveDrawingBuffer lets bug-report.js attach a screenshot of the game
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;

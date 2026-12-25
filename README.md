@@ -60,5 +60,6 @@ vanish after 12s), `stampede` (charges twice as often, faster dash),
 `pvj-modes.js` by debil, adapted from turns to real-time seconds.
 
 ## News 2026-12-25
+- 🦌 **Debil swarm batch (2026-12-25)** — 20 swarm modes in `pvj-modes.js`: blizzard, heatwave, full-moon, fog-bank, mud, ice-rink, thorn-hedge, river-crossing, antler-wall, bone-cache, decoy-bone, scent-mask, stampede-pvj, fawn-guard, pack-hunt, night-market, eclipse-pvj, gravity-pvj, echo-herd, boss-stag; signed commit by debil
 
 - 🦌 debil dept. files land in-repo: `models3d.js` (puppygirl/deer identity models), `deer_ai.py` (herd AI reference) and `pvj-modes.js` (mode definitions), signed commit by debil.

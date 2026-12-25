@@ -49,3 +49,27 @@ export function visible(cell, puppy, radius) {
   if (!isFinite(radius)) return true;
   return Math.abs(cell[0] - puppy[0]) + Math.abs(cell[1] - puppy[1]) <= radius;
 }
+
+// --- Swarm batch: twenty more ways for deer to ruin a puppygirl's day. ---
+export const PVJ_MODES_SWARM = [
+  { id: "blizzard", desc: "Snow hides deer until they are adjacent." },
+  { id: "heatwave", desc: "Dash cooldown doubles, deer graze twice as often." },
+  { id: "full-moon", desc: "Deer charge every 3 turns, bones glow." },
+  { id: "fog-bank", desc: "Vision radius 2, deer bells ring when near." },
+  { id: "mud", desc: "Mud tiles cost an extra turn to leave." },
+  { id: "ice-rink", desc: "Movement slides one extra tile." },
+  { id: "thorn-hedge", desc: "Hedges block deer, scratch puppygirl." },
+  { id: "river-crossing", desc: "A river splits the board; bridges move." },
+  { id: "antler-wall", desc: "Deer leave antler walls where they charge." },
+  { id: "bone-cache", desc: "One cache holds 3 bones, guarded by the herd." },
+  { id: "decoy-bone", desc: "Fake bones stun whoever grabs them." },
+  { id: "scent-mask", desc: "Deer wander randomly for 5 turns after each bone." },
+  { id: "stampede-pvj", desc: "Every 8 turns the herd charges in formation." },
+  { id: "fawn-guard", desc: "A fawn must survive too; deer avoid it, mostly." },
+  { id: "pack-hunt", desc: "A second puppygirl AI helps collect bones." },
+  { id: "night-market", desc: "Trade hearts for bones at glowing stalls." },
+  { id: "eclipse-pvj", desc: "Darkness phases swap who can see whom." },
+  { id: "gravity-pvj", desc: "Bones slide downhill each turn." },
+  { id: "echo-herd", desc: "Ghost deer repeat last turn's moves, solid." },
+  { id: "boss-stag", desc: "One boss stag, 3 hits, charges in an L." },
+];

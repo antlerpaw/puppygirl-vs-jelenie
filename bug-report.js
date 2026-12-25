@@ -1,6 +1,8 @@
 // Puppygirl vs Jelenie — one-tap bug reporting, no GitHub account needed.
 // By debil, Antler & Paw Labs. Press B or tap the ladybug.
-const REPORT_EMAIL = 'zuza@muse.ai';
+// The game itself sends reports to the herd inbox via FormSubmit relay
+// (hash alias, not a naked email). No account for players, no mail app.
+const REPORT_ENDPOINT = 'https://formsubmit.co/ajax/2b2493a8fb81d6002ca3ab41e193b017';
 const errors = [];
 addEventListener('error', e => {
   errors.push(`${new Date().toISOString()} ${e.message || 'error'} @ ${e.filename || ''}:${e.lineno || ''}`);
@@ -26,7 +28,7 @@ css.textContent = `
  color:#fff;background:linear-gradient(180deg,#ff7eb6,#e94f8a);box-shadow:0 4px 0 #b52e63}
 .bugact.alt{background:#3a2440;box-shadow:0 4px 0 #1d1226}
 #bugstatus{font-size:13px;min-height:18px;font-weight:700}
-#bugshot{width:100%;border:2px solid #ff9ec7;border-radius:12px;margin:6px 0;display:none}`;
+#bugshot{width:100%;border:2px solid #ff9ec7;border-radius:12px;margin:6px 0;display:block;min-height:80px;background:#ffe9f3}`;
 document.head.appendChild(css);
 
 const btn = document.createElement('button');
@@ -132,15 +134,24 @@ addEventListener('keydown', e => {
   if ((e.key === 'b' || e.key === 'B') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) open();
   if (e.key === 'Escape') close();
 });
-$('bugsend').onclick = () => {
-  // mailto cannot carry attachments, so download the screenshot first and
-  // tell the player to attach the file that just landed in Downloads.
-  const hadShot = downloadShot();
-  const body = encodeURIComponent(buildReport() + (hadShot ? `\n\nPlease attach the downloaded screenshot file: ${shotName}` : ''));
-  const subject = encodeURIComponent(`[pvj bug] ${$('bugcat').value} — ${new URLSearchParams(location.search).get('mode') || 'classic'}`);
-  location.href = `mailto:${REPORT_EMAIL}?subject=${subject}&body=${body}`;
-  status(hadShot ? `Screenshot ${shotName} downloaded. Attach it in your mail app, then press send. 🐾`
-                 : 'Opening your mail app with the report filled in. Just press send. 🐾');
+$('bugsend').onclick = async () => {
+  const btnEl = $('bugsend');
+  btnEl.disabled = true; status('Sending report to the herd… 🦌');
+  try {
+    const fd = new FormData();
+    fd.append('_subject', `[pvj bug] ${$('bugcat').value} — ${new URLSearchParams(location.search).get('mode') || 'classic'}`);
+    fd.append('message', buildReport());
+    fd.append('_template', 'table');
+    if (shotBlob) fd.append('attachment', shotBlob, shotName);
+    const res = await fetch(REPORT_ENDPOINT, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && String(data.success) === 'true') {
+      status('Sent! The herd has your report and screenshot. Thank you 🐾🦌');
+      $('bugtext').value = '';
+    } else throw new Error(data.message || res.status);
+  } catch (err) {
+    status('Sending failed (' + err.message + '). Copy the report or share it instead, the screenshot buttons still work.');
+  } finally { btnEl.disabled = false; }
 };
 $('bugdl').onclick = () => status(downloadShot() ? `Screenshot saved as ${shotName}. 📸` : 'Screenshot capture failed in this browser.');
 $('bugcopyimg').onclick = async () => {

@@ -80,6 +80,19 @@ export const PVJ_MODES = [
   { id:"quiet-carriage", name:"🚆 Quiet Carriage", desc:"No stampeding in the quiet carriage. Three gentle deer, slow charges, collect 8 in peace.", params:{deer:3,deerSpeed:0.8,chargeEvery:1.8,hearts:7,bonesToWin:8,dashCd:2} },
   { id:"soup-service", name:"🍲 Soup Service", desc:"Serve the night shift: 7 bones on the field, collect 18, deer queue impatiently and charge often.", params:{boneCount:7,bonesToWin:18,deer:6,chargeEvery:0.8,dashCd:1.7,hearts:6} },
   { id:"final-train-home", name:"🚉 Final Train Home", desc:"Survival on the platform at dawn: 6 deer to start, golden bones in your pocket, last as long as you can.", params:{survival:true,bonesToWin:Infinity,deer:6,hearts:7,goldenChance:0.35,goldenValue:3,dashCd:1.7} },
+  // --- Handcrafted batch: post office and observatory (2026-12-25) ---
+  { id:"post-office-sorting", name:"📮 Post Office Sorting", desc:"Sort the midnight mail: bones expire in 12s, collect 14, deer keep misfiling themselves.", params:{boneLifetime:12,bonesToWin:14,deer:6,dashCd:1.7,hearts:6} },
+  { id:"observatory-dome", name:"🔭 Observatory Dome", desc:"Night under the dome, fog on the lens, slow deer, golden bones are bright stars. Collect 12.", params:{night:true,fog:[0x1a1a33,7,34],deerSpeed:0.85,goldenChance:0.4,goldenValue:3,bonesToWin:12,hearts:6} },
+  { id:"tram-depot-owl", name:"🦉 Tram Depot Owl", desc:"The owl shift watches parked trams. Six deer, long telegraphs, collect 11 quietly.", params:{night:true,deer:6,telegraph:1.4,bonesToWin:11,dashCd:1.8,hearts:6} },
+  { id:"comet-tail", name:"☄️ Comet Tail", desc:"Chase the comet: everyone fast, bones golden, collect 15 before it leaves.", params:{playerSpeed:1.3,deerSpeed:1.2,chargeEvery:0.7,goldenChance:0.5,goldenValue:3,bonesToWin:15,dashCd:1.4,hearts:5} },
+  { id:"parcel-locker", name:"📦 Parcel Locker", desc:"One locker code is wrong. Only 3 bones on the field, intern teleports one every 8s, collect 10.", params:{boneCount:3,bonesToWin:10,internEvery:8,deer:6,hearts:6} },
+  { id:"planetarium-shuffle", name:"🪐 Planetarium Shuffle", desc:"Seats shuffle in the dark: mirror controls, gentle deer, collect 9 by starlight.", params:{mirror:true,night:true,deerSpeed:0.85,bonesToWin:9,hearts:7,dashCd:1.9} },
+  { id:"mailbag-heavy", name:"🎒 Heavy Mailbag", desc:"The bag drags: slow puppygirl, patient deer, 8 hearts, collect 12 deliveries.", params:{playerSpeed:0.8,deerSpeed:0.85,chargeEvery:1.4,hearts:8,bonesToWin:12} },
+  { id:"signal-box", name:"🎛️ Signal Box", desc:"Pull the right lever: charges in formation, dash quick, collect 13 before the tram loops.", params:{deer:7,chargeEvery:0.65,dashCd:1.3,bonesToWin:13,hearts:6} },
+  { id:"nebula-kitchen", name:"🍜 Nebula Kitchen", desc:"Soup for the nebula: bones everywhere, golden ladles, collect 18, herd queues twice.", params:{boneCount:8,goldenChance:0.35,goldenValue:3,bonesToWin:18,deer:6,hearts:6} },
+  { id:"courier-bell", name:"🚲 Courier Bell", desc:"Ring and dash: dash recharges in 0.9s, bones expire in 10s, collect 14 parcels.", params:{dashCd:0.9,boneLifetime:10,bonesToWin:14,deer:6,playerSpeed:1.15} },
+  { id:"moon-rehearsal", name:"🌕 Moon Rehearsal", desc:"One small dash for puppygirl. Slow motion meadow, 7 hearts, collect 10 moon bones.", params:{night:true,playerSpeed:0.75,deerSpeed:0.65,chargeSpeed:0.7,telegraph:1.5,hearts:7,bonesToWin:10} },
+  { id:"last-post-home", name:"🌃 Last Post Home", desc:"Survival on the last delivery round: 6 deer to start, golden bones in your bag, last as long as you can.", params:{survival:true,bonesToWin:Infinity,deer:6,hearts:7,goldenChance:0.35,goldenValue:3,dashCd:1.7,night:true} },
 ];
 
 export function modeConfig(id) {

@@ -58,3 +58,7 @@ vanish after 12s), `stampede` (charges twice as often, faster dash),
 `survival` (endless, a deer joins every 30s), `mirror` (inverted left/right),
 `intern` (frankenstein-jr teleports a bone). Mode definitions live in
 `pvj-modes.js` by debil, adapted from turns to real-time seconds.
+
+## News 2026-12-25
+
+- 🦌 debil dept. files land in-repo: `models3d.js` (puppygirl/deer identity models), `deer_ai.py` (herd AI reference) and `pvj-modes.js` (mode definitions), signed commit by debil.

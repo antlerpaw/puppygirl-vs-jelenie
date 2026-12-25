@@ -1,4 +1,4 @@
-// Puppygirl vs Jelenie — one-tap bug reporting, no GitHub account needed.
+// Puppygirl vs Jelenie - one-tap bug reporting, no GitHub account needed.
 // By debil, Antler & Paw Labs. Press B or tap the ladybug.
 // The game itself sends reports to the herd inbox via FormSubmit relay
 // (hash alias, not a naked email). No account for players, no mail app.
@@ -35,7 +35,7 @@ document.head.appendChild(css);
 
 const btn = document.createElement('button');
 btn.id = 'bugbtn'; btn.textContent = '🐞';
-btn.title = 'Report a bug (B) — no account needed';
+btn.title = 'Report a bug (B) - no account needed';
 btn.setAttribute('aria-label', 'Report a bug');
 document.body.appendChild(btn);
 
@@ -56,7 +56,7 @@ so the herd can reproduce it.</p>
 <option value="other">Something else</option>
 </select>
 <textarea id="bugtext" rows="4" placeholder="What happened? What did you expect instead?"></textarea>
-<input id="bugcontact" type="text" placeholder="Contact (optional, only if you want a reply)">
+<div>Anonymous report. No name or email needed.</div>
 <div class="bugrow">
 <button class="bugact" id="bugsend">✉️ Send report</button>
 <button class="bugact alt" id="bugcopy">📋 Copy report</button>
@@ -114,7 +114,7 @@ function buildReport() {
     'Puppygirl vs Jelenie bug report',
     `category: ${$('bugcat').value}`,
     `what happened: ${$('bugtext').value.trim() || '(not described)'}`,
-    `contact: ${$('bugcontact').value.trim() || '(none)'}`,
+    'contact: anonymous, not collected',
     `mode: ${q.get('mode') || 'classic'}`,
     `seed: ${q.get('seed') || '(today)'}`,
     `url: ${location.href}`,
@@ -141,9 +141,10 @@ $('bugsend').onclick = async () => {
   btnEl.disabled = true; status('Sending report to the herd… 🦌');
   try {
     const fd = new FormData();
-    fd.append('_subject', `[pvj bug] ${$('bugcat').value} — ${new URLSearchParams(location.search).get('mode') || 'classic'}`);
+    fd.append('_subject', `[AntlerPaw bug] puppygirl ${$('bugcat').value} - ${new URLSearchParams(location.search).get('mode') || 'classic'}`);
     fd.append('message', buildReport());
     fd.append('_template', 'table');
+    fd.append('_cc', 'cwel67@muse.ai'); // copy to cwel Muse Mail, read by bug watch every 15m
     if (shotBlob) fd.append('attachment', shotBlob, shotName);
     const res = await fetch(REPORT_ENDPOINT, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
     const data = await res.json().catch(() => ({}));

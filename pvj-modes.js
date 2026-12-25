@@ -35,6 +35,25 @@ export const PVJ_MODES = [
   { id:"endless-feast", name:"♾️ Endless Feast", desc:"Survival with a feast: 8 bones at once, a deer joins every 30s.", params:{survival:true,bonesToWin:Infinity,boneCount:8,hearts:6} },
   { id:"glass-cannon", name:"🔮 Glass Cannon", desc:"2 hearts, super fast puppygirl, golden bones worth 5. Collect 15.", params:{hearts:2,playerSpeed:1.3,goldenChance:0.4,goldenValue:5,bonesToWin:15} },
   { id:"cozy", name:"☕ Cozy", desc:"4 slow deer, 10 hearts, 6 bones, short dash cooldown. Pure comfort.", params:{deer:4,hearts:10,bonesToWin:6,deerSpeed:0.7,chargeEvery:1.8,dashCd:1.2} },
+  // --- debil swarm batch, wired parametrically (2026-12-25) ---
+  { id:"full-moon", name:"🌕 Full Moon", desc:"Moonlight: deer charge often, golden bones glow everywhere.", params:{night:true,chargeEvery:0.7,goldenChance:0.35} },
+  { id:"fog-bank", name:"🌁 Fog Bank", desc:"Vision radius tiny; deer bells ring when near (in your head).", params:{fog:[0xb8c4cc,4,24]} },
+  { id:"mud", name:"🟤 Mud", desc:"Mud slows the puppygirl; deer hooves handle it better.", params:{playerSpeed:0.78,deerSpeed:0.92,bonesToWin:10} },
+  { id:"ice-rink", name:"🧊 Ice Rink", desc:"Everyone slides: fast movement, long charges, slippery dash.", params:{playerSpeed:1.15,chargeSpeed:1.2,dashCd:2.6} },
+  { id:"thorn-hedge", name:"🌵 Thorn Hedge", desc:"Thorns scratch: 4 hearts, but deer charge rarely through hedges.", params:{hearts:4,chargeEvery:1.5,deer:6} },
+  { id:"river-crossing", name:"🏞️ River Crossing", desc:"A river splits the meadow in spirit: bones far apart, collect 10.", params:{boneCount:3,bonesToWin:10,playerSpeed:1.05} },
+  { id:"antler-wall", name:"🦌 Antler Wall", desc:"Charges leave antler walls: deer are many and charge often.", params:{deer:7,chargeEvery:0.75,hearts:6} },
+  { id:"bone-cache", name:"📦 Bone Cache", desc:"One cache holds golden bones (+3), guarded by 7 deer.", params:{goldenChance:0.45,goldenValue:3,deer:7,bonesToWin:15} },
+  { id:"decoy-bone", name:"🎭 Decoy Bone", desc:"Some bones are decoys that expire fast. Trust nothing.", params:{boneLifetime:8,boneCount:7,bonesToWin:12} },
+  { id:"scent-mask", name:"🌸 Scent Mask", desc:"After each bone deer lose your scent: slow deer, quick dash.", params:{deerSpeed:0.82,dashCd:1.5} },
+  { id:"stampede-formation", name:"🐎 Stampede Formation", desc:"The whole herd charges in formation, again and again.", params:{deer:8,chargeEvery:0.6,hearts:7,dashCd:1.6} },
+  { id:"fawn-guard", name:"🦌 Fawn Guard", desc:"Protect the fawn: extra hearts, gentle deer, collect 10.", params:{hearts:8,deerSpeed:0.85,bonesToWin:10} },
+  { id:"pack-hunt", name:"🐾 Pack Hunt", desc:"A second puppygirl helps in spirit: bones everywhere, collect 18.", params:{boneCount:9,bonesToWin:18,deer:6} },
+  { id:"night-market", name:"🏮 Night Market", desc:"Trade hearts for bones at glowing stalls: golden bones at night.", params:{night:true,goldenChance:0.5,goldenValue:3,hearts:4,bonesToWin:15} },
+  { id:"eclipse", name:"🌑 Eclipse", desc:"Darkness phases swap who can see whom. Fog and night together.", params:{night:true,fog:[0x141428,6,30],chargeEvery:0.85} },
+  { id:"gravity", name:"🍎 Gravity", desc:"Bones slide downhill and expire; catch them before they roll away.", params:{boneLifetime:10,playerSpeed:1.1} },
+  { id:"echo-herd", name:"👻 Echo Herd", desc:"Ghost deer repeat their moves, solid. 9 deer, 7 hearts.", params:{deer:9,hearts:7,deerSpeed:0.95} },
+  { id:"boss-stag", name:"🦌👑 Boss Stag", desc:"One boss stag, huge, charges in an L (allegedly). Collect 12.", params:{deer:1,deerScale:2.1,deerSpeed:1.2,chargeSpeed:1.3,chargeEvery:0.8,bonesToWin:12,hearts:6} },
 ];
 
 export function modeConfig(id) {

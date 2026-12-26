@@ -5,8 +5,8 @@ import {PERFILE_MODES,NEW_ERA_IDS,NEW_ERA_LABEL,isNewEraMode} from '../modes-per
 import {PVJ_MODES} from '../pvj-modes.js';
 
 test('rewritten Puppygirl modes are long separate rules files',()=>{
-  assert.equal(PERFILE_MODES.length,72);
-  assert.equal(new Set(PERFILE_MODES.map(m=>m.system.kind)).size,72);
+  assert.equal(PERFILE_MODES.length,84);
+  assert.equal(new Set(PERFILE_MODES.map(m=>m.system.kind)).size,84);
   for(const m of PERFILE_MODES){
     assert.ok(PVJ_MODES.some(x=>x.id===m.id),m.id);
     assert.ok(m.rules.objective.length>40&&m.rules.win.length>40&&m.rules.lose.length>40&&m.rules.special.length>120,m.id);
@@ -22,10 +22,12 @@ test('new era category is exactly the rewritten modes, old stay in browse all',(
   assert.ok(NEW_ERA_IDS.every(id=>isNewEraMode(id)));
   assert.ok(isNewEraMode('classic'));
   assert.ok(isNewEraMode('tiny-herd'));
-  assert.ok(!isNewEraMode('library-lock-in'));
+  assert.ok(!isNewEraMode('tram-depot-owl'));
   assert.equal(PVJ_MODES.length,406);
   const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
   assert.ok(html.includes('value="all"'));
   assert.ok(html.includes('buildNewEraProps'));
   for(const m of PERFILE_MODES) assert.ok(html.includes("kind==='"+m.system.kind+"'"),m.system.kind);
+  const propsSection=html.slice(html.indexOf('function buildNewEraProps'),html.indexOf('buildNewEraProps();'));
+  for(const m of PERFILE_MODES) assert.ok(propsSection.includes("kind==='"+m.system.kind+"'"),'props for '+m.system.kind);
 });

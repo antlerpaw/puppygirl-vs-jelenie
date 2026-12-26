@@ -680,6 +680,18 @@ function buildNewEraProps() {
   else if (kind==='heat') { for(const x of [10,16,22]) cyl(.35,5,0x8d6e63,x,2.5,6); for(let i=0;i<6;i++) box(2.2,.3,12,i%2?0xffffff:0xef5350,9+i*2.4,5.1,6); ring(5,0xffcc80,16,.25,6); const sunBall=new THREE.Mesh(new THREE.SphereGeometry(2.6,18,14),mat(0xffeb3b)); sunBall.position.set(-17,11,-18); g.add(sunBall); }
   else if (kind==='zen') { ring(6,0xdcedc8,0,.3,0); ring(3.6,0xaed581,0,.35,0); for(let i=0;i<12;i++) box(1.1,.8,1.1,0xbcaaa4,Math.cos(i*Math.PI/6)*6,.4,Math.sin(i*Math.PI/6)*6,i); cyl(1,1.6,0x81c784,0,.8,0); }
   else if (kind==='hardcore') { ring(6,0x424242,0,.3,0); cyl(.45,8,0x212121,-6,4,0); cyl(.45,8,0x212121,6,4,0); box(13,2.6,.4,0xb71c1c,0,6.6,0); box(13,.8,.45,0x212121,0,6.6,0); for(const x of [-12,12]) box(2,3.4,2,0x616161,x,1.7,-10,.4); }
+  else if (kind==='tiny-herd') { for(const x of [-14,0,14]){ cyl(.35,5,0x81c784,x,2.5,0); box(5,.5,.5,0xffd166,x,5,0); ring(3,0x81c784,x,.3,0);} }
+  else if (kind==='mega-herd') { ring(7,0xffb74d,0,.3,0); cyl(.4,7,0x6d4c41,-7,3.5,0); cyl(.4,7,0x6d4c41,7,3.5,0); box(15,.6,.6,0x6d4c41,0,7,0); cyl(1.6,2.2,0xffd700,0,5.6,0); for(let i=0;i<10;i++) box(.5,1.8,.5,0xa1887f,Math.cos(i*Math.PI/5)*13,.9,Math.sin(i*Math.PI/5)*13); }
+  else if (kind==='bone-feast') { for(const [x,z] of [[-13,-9],[13,-9],[-13,10],[13,10],[0,0]]){ box(7,.5,3.4,0xffffff,x,1.4,z); box(.5,1.4,.5,0x8d6e63,x-3,.7,z); box(.5,1.4,.5,0x8d6e63,x+3,.7,z); ring(1.6,0xffd166,x,1.8,z);} }
+  else if (kind==='one-heart') { ring(5,0xff8a80,0,.3,0); cyl(1.2,3.4,0xe1f5fe,0,1.7,0); const heart=new THREE.Mesh(new THREE.SphereGeometry(1.7,18,14),mat(0xe53935)); heart.position.set(0,4.6,0); heart.scale.y=1.2; g.add(heart); }
+  else if (kind==='dash-dancer') { for(let x=0;x<6;x++) for(let z=0;z<6;z++) box(4,.22,4,(x+z)%2?0x7e57c2:0xffd166,-12.5+x*5,.12,-12.5+z*5); ring(4,0xffffff,0,.35,0); }
+  else if (kind==='slow-mo') { ring(6,0xbcaaa4,0,.3,0); cyl(2.6,.6,0x8d6e63,0,6.4,0); cyl(2.6,.6,0x8d6e63,0,1.2,0); const glass=new THREE.Mesh(new THREE.ConeGeometry(2,2.4,18),mat(0xffe082)); glass.position.set(0,5,0); glass.rotation.x=Math.PI; g.add(glass); const glass2=new THREE.Mesh(new THREE.ConeGeometry(2,2.4,18),mat(0xffe082)); glass2.position.set(0,2.6,0); g.add(glass2); }
+  else if (kind==='turbo') { for(const [x,z] of [[-15,-12],[15,-12],[-15,12],[15,12]]){ cyl(3.2,.5,0xef5350,x,.3,z); ring(3.4,0xffd166,x,.55,z); box(1,3.4,1,0xffffff,x,1.7,z);} }
+  else if (kind==='foggy-dawn') { cyl(1.4,7,0xb0bec5,20,3.5,0); const horn=new THREE.Mesh(new THREE.ConeGeometry(2.2,4,18),mat(0xffd166)); horn.position.set(17,7.6,0); horn.rotation.z=Math.PI/2; g.add(horn); ring(5,0xffffff,20,.3,0); for(let i=0;i<7;i++) box(4,.8,2,0xeceff1,-16+i*5,.5,-16+(i%3)*14); }
+  else if (kind==='golden-rush') { ring(5,0xffd700,0,.3,0); box(8,5,1,0xb8860b,0,2.5,-18); ring(2.6,0xffecb3,0,2.8,-17.4); for(const x of [-9,9]) box(2.6,2.6,2.6,0xffd54f,x,1.3,-14,.5); }
+  else if (kind==='mirror-stampede') { for(let i=0;i<5;i++) box(38,.35,1.1,i%2?0x90caf9:0xe1f5fe,0,.2,-14+i*7); for(const sx of [-1,1]){ box(5,4.4,.3,0xe1f5fe,sx*11,3.2,0); box(6,.6,.6,0x90caf9,sx*11,5.6,0);} }
+  else if (kind==='intern-chaos') { box(9,.5,3.6,0x78909c,-16,1.7,-10); box(.5,1.7,.5,0x546e7a,-20,.85,-10); box(.5,1.7,.5,0x546e7a,-12,.85,-10); for(let i=0;i<6;i++) cyl(.45,1.6,[0xef5350,0x42a5f5,0x66bb6a][i%3],-19+i*1.4,2.8,-10); ring(3.4,0xba68c8,-16,.3,-10); }
+  else if (kind==='boss-deer') { ring(6,0xffd700,0,.3,0); cyl(.45,8.5,0x6d4c41,-6,4.25,0); cyl(.45,8.5,0x6d4c41,6,4.25,0); box(13,.6,.6,0x6d4c41,0,8.5,0); cyl(1.9,2.6,0xffd700,0,6.8,0); for(const x of [-3,0,3]) box(.7,1.8,.7,0xffd700,x,8.6,0); }
   scene.add(g);
 }
 buildNewEraProps();
@@ -727,6 +739,18 @@ function newEraTick(dt) {
   else if (kind==='heat') { const inShade=pos.x>7&&Math.abs(pos.z-6)<7; if(inShade){ dashCooldown=0; calmHerd(); toast('🔥 Shade break! Everyone cools off!'); } else toast('🔥 Noon sun! The canopy is east!'); }
   else if (kind==='zen') { if (Math.hypot(pos.x,pos.z)<6){ dashCooldown=0; calmHerd(); toast('🧘 One slow breath. Dash back!'); } else toast('🧘 The circle breathed without you.'); }
   else if (kind==='hardcore') { if (hp<=1){ invuln=Math.max(invuln,1.6); dashCooldown=0; toast('💀 Last stand! One breath, spend it well!'); } else toast('💀 The banner watches. No mercy yet.'); }
+  else if (kind==='tiny-herd') { const nearGate=[-14,0,14].some(x=>Math.hypot(pos.x-x,pos.z)<4.5); if(nearGate){ dashCooldown=0; calmHerd(); toast('🐣 Speed gate! Dash back!'); } else toast('🐣 The tiny herd is faster than you think!'); }
+  else if (kind==='mega-herd') { if (Math.hypot(pos.x,pos.z)<7){ dashCooldown=0; calmHerd(); toast('🦌 Census bell! Ten deer counted, all grazing!'); } else toast('🦌 The census bell rang without you!'); }
+  else if (kind==='bone-feast') { const nearTable=[[-13,-9],[13,-9],[-13,10],[13,10],[0,0]].some(([x,z])=>Math.hypot(pos.x-x,pos.z)<6); if(nearTable){ dashCooldown=0; toast('🍖 Feast bell! Dash back, next course!'); } else toast('🍖 The banquet waits at the tables!'); }
+  else if (kind==='one-heart') { if (Math.hypot(pos.x,pos.z)<5){ dashCooldown=0; invuln=Math.max(invuln,1.6); toast('💔 Glass heart shrine! One breath, spend it well!'); } else toast('💔 One heart. The shrine is centre.'); }
+  else if (kind==='dash-dancer') { if (dashTime>0){ dashCooldown=0; toast('💨 Clean step! The floor lights your next dash!'); } else toast('💨 Dance through the charge, never away!'); }
+  else if (kind==='slow-mo') { if (Math.hypot(pos.x,pos.z)<6){ dashCooldown=0; calmHerd(); toast('🐌 Hourglass flipped! The herd dreams!'); } else toast('🐌 The hourglass turned without you.'); }
+  else if (kind==='turbo') { const nearPad=[[-15,-12],[15,-12],[-15,12],[15,12]].some(([x,z])=>Math.hypot(pos.x-x,pos.z)<5); if(nearPad&&dashTime>0){ dashCooldown=0; invuln=Math.max(invuln,.8); toast('🚀 Launch pad! Dash back at turbo speed!'); } else toast('🚀 Launch pads only work at full sprint!'); }
+  else if (kind==='foggy-dawn') { if (pos.x>10){ dashCooldown=0; calmHerd(); toast('🌫️ Foghorn! The herd startled and grazes!'); } else toast('🌫️ The foghorn sounded east. Bells give them away!'); }
+  else if (kind==='golden-rush') { if (Math.hypot(pos.x,pos.z)<5){ dashCooldown=0; toast('🏆 Golden scent! Vault ring pays your dash back!'); } else toast('🏆 The vault is closing. Centre ring, quickly!'); }
+  else if (kind==='mirror-stampede') { if ((pos.x>=0)!==(pos.z>=0)){ dashCooldown=0; toast('🪞 Mirrored quadrant! Brain flipped in time!'); } else toast('🪞 The gates want a mirrored quadrant!'); }
+  else if (kind==='intern-chaos') { const nearBench=Math.hypot(pos.x+16,pos.z+10)<8; if(nearBench){ dashCooldown=0; calmHerd(); toast('🧑‍🔬 Supervised intern! Dash back!'); } else toast('🧑‍🔬 The intern helped. Somewhere. At someone.'); }
+  else if (kind==='boss-deer') { if (Math.abs(pos.x)<6&&Math.abs(pos.z)<6){ dashCooldown=0; calmHerd(); invuln=Math.max(invuln,1.2); toast('👑 Crown bell! The boss is stunned!'); } else toast('👑 Bait the boss through the crown ring!'); }
   newEra.lastCollected = collected;
 }
 

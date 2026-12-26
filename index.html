@@ -44,6 +44,7 @@
   #startbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b52e63; }
   #modes { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px;
     max-height: 30dvh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 2px; }
+  .modebtn.new-era { border: 2px solid gold; box-shadow: 0 0 8px rgba(255,215,0,.55); }
   #modehint { font-size: 12px; opacity: .75; margin-top: 6px; }
   #modepager { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-items:center; margin-top:8px; }
   #modepager button { cursor:pointer; border:2px solid #ff9ec7; background:#fff; color:#3a2440;
@@ -175,6 +176,10 @@
       </div>
     </div>
     <div id="modes"></div>
+    <select id="browsefilter" aria-label="Browse filter" style="padding:8px;border-radius:10px;border:2px solid #ff9ec7;font:inherit;font-weight:700">
+      <option value="all">📚 Browse all modes</option>
+      <option value="new-era">✨ New era hybrid</option>
+    </select>
     <div id="modepager">
       <button id="pageprev" type="button">◀ Prev</button>
       <span id="pageinfo"></span>
@@ -188,7 +193,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { PVJ_MODES, modeConfig } from './pvj-modes.js';
+import { PVJ_MODES, modeConfig, NEW_ERA_IDS, NEW_ERA_LABEL, isNewEraMode } from './pvj-modes.js';
 import { modeOfDay, dailyDateLabel, dailyShareText } from './pvj-daily.js';
 
 // ---------- config ----------
@@ -568,6 +573,7 @@ function endGame(won) {
 // players who do not know mode names can still find every mode. Only the
 // current page is rendered, which keeps phones fast and PLAY reachable.
 const PAGE_SIZE = 24;
+let browseFilter = 'all';
 let browseList = PVJ_MODES;
 let browsePage = Math.max(0, Math.floor(PVJ_MODES.findIndex(m => m.id === MODE.id) / PAGE_SIZE));
 function pageCount() { return Math.max(1, Math.ceil(browseList.length / PAGE_SIZE)); }
@@ -577,9 +583,9 @@ function renderModes() {
   box.innerHTML = '';
   for (const m of browseList.slice(browsePage * PAGE_SIZE, browsePage * PAGE_SIZE + PAGE_SIZE)) {
     const btn = document.createElement('button');
-    btn.className = 'modebtn' + (m.id === MODE.id ? ' active' : '');
-    btn.textContent = m.name;
-    btn.title = m.id + ' - ' + m.desc;
+    btn.className = 'modebtn' + (m.id === MODE.id ? ' active' : '') + (isNewEraMode(m.id) ? ' new-era' : '');
+    btn.textContent = (isNewEraMode(m.id) ? '✨ NEW ERA · ' : '') + m.name;
+    btn.title = (isNewEraMode(m.id) ? NEW_ERA_LABEL + ': new hybrid set, per-mode files not here yet. ' : '') + m.id + ' - ' + m.desc;
     btn.onclick = () => { const u = new URL(location); u.searchParams.set('mode', m.id); location = u; };
     box.appendChild(btn);
   }
@@ -588,20 +594,26 @@ function renderModes() {
   $('pageprev').disabled = browsePage <= 0;
   $('pagenext').disabled = browsePage >= pageCount() - 1;
   $('pagejump').max = pageCount();
-  $('modehint').textContent = browseList.length === PVJ_MODES.length
-    ? `Browse all ${PVJ_MODES.length} modes page by page, or search by name.`
+  $('modehint').textContent = browseFilter === 'new-era'
+    ? `✨ ${NEW_ERA_LABEL}: ${NEW_ERA_IDS.length} new hybrid modes. Per-mode files are not here yet, old modes stay under Browse all modes.`
+    : browseList.length === PVJ_MODES.length
+    ? `Browse all ${PVJ_MODES.length} modes page by page, or search by name. ✨ NEW ERA badge marks the ${NEW_ERA_IDS.length} new hybrid modes.`
     : `${browseList.length} modes match your search. Clear the search to browse all ${PVJ_MODES.length}.`;
 }
 renderModes();
-$('modedesc').textContent = MODE.desc;
+$('modedesc').textContent = (isNewEraMode(MODE.id) ? '✨ ' + NEW_ERA_LABEL + ' - new hybrid set, per-mode files not here yet. ' : '') + MODE.desc;
 $('modesearch').placeholder = `🔎 Search ${PVJ_MODES.length} modes...`;
 $('modesearch').addEventListener('input', e => {
   const q = e.target.value.toLowerCase().trim();
-  browseList = !q ? PVJ_MODES
-    : PVJ_MODES.filter(m => m.name.toLowerCase().includes(q) || m.id.includes(q) || m.desc.toLowerCase().includes(q));
+  const base = browseFilter === 'new-era' ? PVJ_MODES.filter(m => isNewEraMode(m.id)) : PVJ_MODES;
+  browseList = (q === 'new era' || q === 'new-era') ? PVJ_MODES.filter(m => isNewEraMode(m.id))
+    : !q ? base
+    : base.filter(m => m.name.toLowerCase().includes(q) || m.id.includes(q) || m.desc.toLowerCase().includes(q));
   browsePage = 0;
   renderModes();
 });
+{ const o = document.querySelector('#browsefilter option[value="new-era"]'); if (o) o.textContent = `✨ ${NEW_ERA_LABEL} (${NEW_ERA_IDS.length} hybrid modes)`; }
+$('browsefilter').addEventListener('change', e => { browseFilter = e.target.value; browseList = browseFilter === 'new-era' ? PVJ_MODES.filter(m => isNewEraMode(m.id)) : PVJ_MODES; browsePage = 0; renderModes(); });
 $('pageprev').addEventListener('click', () => { browsePage--; renderModes(); });
 $('pagenext').addEventListener('click', () => { browsePage++; renderModes(); });
 function jumpToPage() {

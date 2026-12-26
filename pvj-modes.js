@@ -439,3 +439,11 @@ export const PVJ_MODES_SWARM = [
   { id: "echo-herd", desc: "Ghost deer repeat last turn's moves, solid." },
   { id: "boss-stag", desc: "One boss stag, 3 hits, charges in an L." },
 ];
+
+// Temporary separate category so players can tell the new era apart while the
+// per-mode file migration runs (Jan, 2026-12-26). Honest label: these 12 are
+// the new hybrid set, Puppygirl does not have per-mode files yet.
+export const NEW_ERA_LABEL = 'New era hybrid';
+export const NEW_ERA_IDS = ["pong-paddle-meadow", "maze-ghost-antlers", "falling-blocks-barn", "chess-knight-pasture", "dice-race-track", "rhythm-circles-clearing", "taiko-drum-grove", "breakout-brick-hedge", "sokoban-crate-stable", "minesweeper-mushroom-field", "pinball-bumper-woods", "tower-defense-lane"];
+export const NEW_ERA_SET = new Set(NEW_ERA_IDS);
+export const isNewEraMode = id => NEW_ERA_SET.has(id);

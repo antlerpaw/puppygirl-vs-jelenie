@@ -692,6 +692,18 @@ function buildNewEraProps() {
   else if (kind==='mirror-stampede') { for(let i=0;i<5;i++) box(38,.35,1.1,i%2?0x90caf9:0xe1f5fe,0,.2,-14+i*7); for(const sx of [-1,1]){ box(5,4.4,.3,0xe1f5fe,sx*11,3.2,0); box(6,.6,.6,0x90caf9,sx*11,5.6,0);} }
   else if (kind==='intern-chaos') { box(9,.5,3.6,0x78909c,-16,1.7,-10); box(.5,1.7,.5,0x546e7a,-20,.85,-10); box(.5,1.7,.5,0x546e7a,-12,.85,-10); for(let i=0;i<6;i++) cyl(.45,1.6,[0xef5350,0x42a5f5,0x66bb6a][i%3],-19+i*1.4,2.8,-10); ring(3.4,0xba68c8,-16,.3,-10); }
   else if (kind==='boss-deer') { ring(6,0xffd700,0,.3,0); cyl(.45,8.5,0x6d4c41,-6,4.25,0); cyl(.45,8.5,0x6d4c41,6,4.25,0); box(13,.6,.6,0x6d4c41,0,8.5,0); cyl(1.9,2.6,0xffd700,0,6.8,0); for(const x of [-3,0,3]) box(.7,1.8,.7,0xffd700,x,8.6,0); }
+  else if (kind==='speedrun') { for(const x of [-16,16]){ cyl(.35,6,0x37474f,x,3,0); box(6,1.4,.4,0xffd166,x,6.2,0); ring(3.4,0x69f0ae,x,.3,0);} box(.5,.3,40,0xffffff,0,.2,0); }
+  else if (kind==='endless-feast') { for(const [x,z] of [[-13,-9],[13,-9],[-13,10],[13,10],[0,0]]){ box(8,.5,3.6,0xfff3e0,x,1.4,z); box(.5,1.4,.5,0x6d4c41,x-3.4,.7,z); box(.5,1.4,.5,0x6d4c41,x+3.4,.7,z); ring(1.8,0xffab91,x,1.85,z);} cyl(.4,8,0x6d4c41,0,4,-16); box(9,1.6,.4,0xef5350,0,7.4,-16); }
+  else if (kind==='glass-cannon') { ring(5,0xb2ebf2,0,.3,0); const cry=new THREE.Mesh(new THREE.ConeGeometry(2,6.5,6),mat(0x80deea)); cry.position.set(0,3.6,0); cry.castShadow=true; g.add(cry); for(const [x,z] of [[-9,6],[9,6],[-9,-7],[9,-7]]){ const c=new THREE.Mesh(new THREE.ConeGeometry(1.1,3.4,6),mat(0xffd54f)); c.position.set(x,1.9,z); g.add(c);} }
+  else if (kind==='cozy') { ring(6,0xffccbc,0,.3,0); ring(4.2,0xffe0b2,0,.38,0); box(5,.7,3.4,0xef9a9a,0,.5,0,.3); cyl(1.1,1.6,0x8d6e63,4.6,.8,3.4); cyl(.5,.9,0xffffff,4.6,2,3.4); for(let i=0;i<8;i++) box(1.2,1,1.2,0xd7ccc8,Math.cos(i*Math.PI/4)*8,.5,Math.sin(i*Math.PI/4)*8,i); }
+  else if (kind==='full-moon') { for(const [x,z] of [[-13,-10],[13,-6],[0,14]]) ring(4.5,0xfff9c4,x,.3,z); const moon=cyl(3.6,0.6,0xf5f3ce,0,13,-21); moon.rotation.x=Math.PI/2.4; for(let i=0;i<11;i++) box(.5,.5,.5,0xffffff,-20+i*4,8+(i%3)*2.2,-21); }
+  else if (kind==='fog-bank') { cyl(1.5,8,0x90a4ae,18,4,0); const horn=new THREE.Mesh(new THREE.ConeGeometry(2.4,4.4,18),mat(0xffd166)); horn.position.set(14.6,8.6,0); horn.rotation.z=Math.PI/2; g.add(horn); ring(5,0xeceff1,18,.3,0); box(6,1,6,0xb0bec5,18,.5,0); for(let i=0;i<8;i++) box(5,1,2.4,0xeceff1,-17+i*4.6,.6,-15+(i%3)*13); }
+  else if (kind==='mud') { box(44,.35,13,0x6d4c41,0,.18,0); for(let i=0;i<11;i++) box(2.6,.5,11,i%2?0xb08968:0x8d6e63,-20+i*4,.45,0); for(const [x,z] of [[-14,11],[10,-12],[16,12]]) cyl(3.4,.5,0x4e342e,x,.3,z); }
+  else if (kind==='ice-rink') { cyl(17,.4,0xb3e5fc,0,.2,0); ring(6,0xffffff,0,.45,0); ring(12,0x81d4fa,0,.45,0); box(.6,.3,34,0xef5350,0,.45,0); for(const [x,z] of [[-14,-14],[14,14]]) box(4,2.4,1,0xffffff,x,1.4,z,.6); }
+  else if (kind==='thorn-hedge') { for(let i=0;i<16;i++){ const a=i*Math.PI/8; if(i%4===0) continue; const x=Math.cos(a)*17,z=Math.sin(a)*17; box(4.6,2.6,1.4,0x33691e,x,1.3,z,-a); const th=new THREE.Mesh(new THREE.ConeGeometry(.5,1.8,8),mat(0xdcedc8)); th.position.set(x,3.4,z); g.add(th);} for(const [x,z] of [[17,0],[-17,0],[0,17],[0,-17]]) ring(2.6,0xffd166,x,.3,z); }
+  else if (kind==='river-crossing') { box(9,.4,44,0x4fc3f7,0,.2,0); for(const z of [-13,0,13]){ for(let i=0;i<5;i++) box(2,.55,3.4,i%2?0xb08968:0x8d6e63,-4+i*2,.55,z); cyl(.3,3.4,0x6d4c41,-5,1.7,z-1.8); cyl(.3,3.4,0x6d4c41,5,1.7,z-1.8);}  }
+  else if (kind==='antler-wall') { for(let i=0;i<9;i++){ const x=-18+i*4.5; cyl(.28,4.6,0xd7ccc8,x,2.3,-14); cyl(.2,2.6,0xbcaaa4,x+.9,3.8,-14); cyl(.2,2.2,0xbcaaa4,x-.9,3.5,-14);} box(40,.6,.6,0xa1887f,0,1.2,-14); ring(5,0xffd166,0,.3,-8); }
+  else if (kind==='bone-cache') { box(9,5.4,2,0x546e7a,0,2.7,-17); ring(3,0xffd700,0,2.9,-15.8); cyl(.7,1.4,0xffd700,0,2.9,-15.6); for(const x of [-8,8]) box(3,3,3,0xb08968,x,1.5,-14,.4); ring(5,0xffd166,0,.3,-9); }
   scene.add(g);
 }
 buildNewEraProps();
@@ -751,6 +763,18 @@ function newEraTick(dt) {
   else if (kind==='mirror-stampede') { if ((pos.x>=0)!==(pos.z>=0)){ dashCooldown=0; toast('🪞 Mirrored quadrant! Brain flipped in time!'); } else toast('🪞 The gates want a mirrored quadrant!'); }
   else if (kind==='intern-chaos') { const nearBench=Math.hypot(pos.x+16,pos.z+10)<8; if(nearBench){ dashCooldown=0; calmHerd(); toast('🧑‍🔬 Supervised intern! Dash back!'); } else toast('🧑‍🔬 The intern helped. Somewhere. At someone.'); }
   else if (kind==='boss-deer') { if (Math.abs(pos.x)<6&&Math.abs(pos.z)<6){ dashCooldown=0; calmHerd(); invuln=Math.max(invuln,1.2); toast('👑 Crown bell! The boss is stunned!'); } else toast('👑 Bait the boss through the crown ring!'); }
+  else if (kind==='speedrun') { if (Math.abs(pos.x)<3&&dashTime>0){ dashCooldown=0; toast('⏱️ Green split! Dash back!'); } else toast('⏱️ Split chime! Cross the line at full sprint!'); }
+  else if (kind==='endless-feast') { const nearTable=[[-13,-9],[13,-9],[-13,10],[13,10],[0,0]].some(([x,z])=>Math.hypot(pos.x-x,pos.z-z)<6); if(nearTable){ dashCooldown=0; invuln=Math.max(invuln,1.2); toast('♾️ Course bell! Second wind!'); } else toast('♾️ The feast bell rang. Tables are shelter!'); }
+  else if (kind==='glass-cannon') { if (Math.hypot(pos.x,pos.z)<5&&dashTime>0){ dashCooldown=0; invuln=Math.max(invuln,.9); toast('🔮 Crystal resonance! Dash back!'); } else toast('🔮 Pass the shrine at a dash, glass cannon!'); }
+  else if (kind==='cozy') { if (Math.hypot(pos.x,pos.z)<6){ dashCooldown=0; calmHerd(); toast('☕ Kettle sang. Everyone exhales.'); } else toast('☕ The blanket circle is warm, come sit.'); }
+  else if (kind==='full-moon') { const inBeam=[[-13,-10],[13,-6],[0,14]].some(([x,z])=>Math.hypot(pos.x-x,pos.z-z)<4.5); if(inBeam){ dashCooldown=0; calmHerd(); toast('🌕 Moonbeam shelter! Dash back!'); } else toast('🌕 Hop light to light, the dark is theirs!'); }
+  else if (kind==='fog-bank') { if (pos.x>11){ dashCooldown=0; calmHerd(); toast('🌁 Foghorn blast! The herd scattered!'); } else toast('🌁 Foghorn east! Follow the bells, carefully!'); }
+  else if (kind==='mud') { if (Math.abs(pos.z)<6){ dashCooldown=0; toast('🟤 Planks! Mud shaken off, dash back!'); } else toast('🟤 The causeway is the only honest ground!'); }
+  else if (kind==='ice-rink') { if (Math.hypot(pos.x,pos.z)<6&&dashTime>0){ dashCooldown=0; invuln=Math.max(invuln,.7); toast('🧊 Clean edge! Dash back!'); } else toast('🧊 Carve the centre circle at speed!'); }
+  else if (kind==='thorn-hedge') { const nearGap=[[17,0],[-17,0],[0,17],[0,-17]].some(([x,z])=>Math.hypot(pos.x-x,pos.z-z)<5); if(nearGap){ dashCooldown=0; calmHerd(); toast('🌵 Hedge gap! Thorns closed behind you!'); } else toast('🌵 The gaps are the only doors!'); }
+  else if (kind==='river-crossing') { const onBridge=[-13,0,13].some(z=>Math.abs(pos.x)<6&&Math.abs(pos.z-z)<4); if(onBridge){ dashCooldown=0; toast('🏞️ Ferry bell! Current returns your dash!'); } else toast('🏞️ Bridges, puppygirl. Bridges!'); }
+  else if (kind==='antler-wall') { if (pos.z<-7){ dashCooldown=0; calmHerd(); toast('🦌 Behind the antler wall! Herd breaks!'); } else toast('🦌 Their walls are your cover. North!'); }
+  else if (kind==='bone-cache') { if (Math.hypot(pos.x,pos.z+9)<5){ dashCooldown=0; toast('📦 Cache mechanism turned! Grab golden!'); } else toast('📦 Circle the vault ring when it rings!'); }
   newEra.lastCollected = collected;
 }
 

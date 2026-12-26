@@ -668,6 +668,18 @@ function buildNewEraProps() {
   else if (kind==='mines') { for(let i=0;i<14;i++){ const x=-18+(i%5)*9, z=-15+Math.floor(i/5)*13; cyl(.28,1.2,0xfff8e1,x,.6,z); const cap=new THREE.Mesh(new THREE.ConeGeometry(1.1,1,14),mat(i%3?0xe53935:0x8e24aa)); cap.position.set(x,1.6,z); g.add(cap);} }
   else if (kind==='pinball') { ring(18,0x7e57c2,0,.3,0); box(12,1.2,1,0xffd166,-9,.6,18,.5); box(12,1.2,1,0xffd166,9,.6,18,-.5); cyl(1.6,1.4,0xff4081,-10,.7,-6); cyl(1.6,1.4,0x40c4ff,10,.7,-6); }
   else if (kind==='tower') { box(7,.5,42,0x90a4ae,0,.25,0); for(const z of [-15,-5,5,15]){ cyl(1.6,5,0x8d6e63,-6,2.5,z); cyl(1.6,5,0x8d6e63,6,2.5,z);} box(8,4,3,0xffd700,0,2,-20); }
+  else if (kind==='meadow') { ring(6,0xffd166,0,.3,0); cyl(.35,5,0x8d6e63,-6,2.5,0); cyl(.35,5,0x8d6e63,6,2.5,0); box(13,.5,.5,0x8d6e63,0,5,0); const bell=cyl(1.4,1.8,0xffd700,0,3.8,0); bell.scale.z=.8; for(let i=0;i<8;i++) box(.4,1.6,.4,0xa1887f,Math.cos(i*Math.PI/4)*12,.8,Math.sin(i*Math.PI/4)*12); }
+  else if (kind==='rush') { for(let i=0;i<10;i++){ const x=-18+i*4, z=(i%2?6:-6); ring(1.1,0xffffff,x,.25,z); box(1.6,.3,.6,0xfff3e0,x,.3,z,.6); } box(2,3,2,0xffb74d,19,1.5,0); }
+  else if (kind==='stampede') { for(let i=0;i<6;i++) box(38,.35,1.1,i%2?0xd7a86e:0xb08968,0,.2,-17.5+i*7); for(const x of [-16,16]) cyl(1.2,4.5,0x6d4c41,x,2.25,0); }
+  else if (kind==='moon') { for(const [x,z] of [[-13,-10],[13,-6],[0,14]]) ring(4.5,0xcfe8ff,x,.3,z); const moon=cyl(3,0.6,0xf5f3ce,16,12,-20); moon.rotation.x=Math.PI/2.4; for(let i=0;i<9;i++) box(.5,.5,.5,0xffffff,-18+i*4.5,7+(i%3)*2,-21); }
+  else if (kind==='golden') { ring(4,0xffd700,0,.3,-16); ring(2.8,0xffc107,0,1.6,-16); ring(1.7,0xffecb3,0,3,-16); cyl(.5,4.4,0xb08968,0,2.2,-16); for(const x of [-8,8]) box(2.4,2.4,2.4,0xffd54f,x,1.2,-15,.5); }
+  else if (kind==='endurance') { ring(7,0xef5350,0,.3,0); cyl(.4,7,0x6d4c41,-7,3.5,0); cyl(.4,7,0x6d4c41,7,3.5,0); box(15,2,.4,0xef5350,0,6,0); box(15,.7,.45,0xffffff,0,6,0); }
+  else if (kind==='mirror') { for(const sx of [-1,1]){ box(.6,6,.6,0xb0bec5,sx*10-3,3,0); box(.6,6,.6,0xb0bec5,sx*10+3,3,0); box(7,.6,.6,0x90caf9,sx*10,6,0); box(5,4,.25,0xe1f5fe,sx*10,3.4,0); } ring(3,0x90caf9,0,.3,0); }
+  else if (kind==='intern') { box(7,.5,3,0x8d6e63,-17,1.6,8); box(.5,1.6,.5,0x6d4c41,-20,.8,7); box(.5,1.6,.5,0x6d4c41,-14,.8,9); box(2.4,.4,2.4,0x42a5f5,-17,1.95,8,.4); box(2,2.6,.5,0x78909c,-17,1.3,11.5); for(let i=0;i<5;i++) box(1.4,.18,1,0xffffff,-19+i*1.1,1.9,7.4,i*.5); }
+  else if (kind==='blizzard') { for(const [x,z,r] of [[-14,-8,5],[12,-13,6],[-6,13,5],[15,10,4],[0,-2,3.4]]){ const d=new THREE.Mesh(new THREE.SphereGeometry(r,18,12),mat(0xffffff)); d.position.set(x,-r*.55,z); d.castShadow=true; g.add(d);} cyl(.3,4.6,0x6d4c41,8,2.3,14); box(3.6,1,.3,0x90caf9,8,4.2,14,.3); }
+  else if (kind==='heat') { for(const x of [10,16,22]) cyl(.35,5,0x8d6e63,x,2.5,6); for(let i=0;i<6;i++) box(2.2,.3,12,i%2?0xffffff:0xef5350,9+i*2.4,5.1,6); ring(5,0xffcc80,16,.25,6); const sunBall=new THREE.Mesh(new THREE.SphereGeometry(2.6,18,14),mat(0xffeb3b)); sunBall.position.set(-17,11,-18); g.add(sunBall); }
+  else if (kind==='zen') { ring(6,0xdcedc8,0,.3,0); ring(3.6,0xaed581,0,.35,0); for(let i=0;i<12;i++) box(1.1,.8,1.1,0xbcaaa4,Math.cos(i*Math.PI/6)*6,.4,Math.sin(i*Math.PI/6)*6,i); cyl(1,1.6,0x81c784,0,.8,0); }
+  else if (kind==='hardcore') { ring(6,0x424242,0,.3,0); cyl(.45,8,0x212121,-6,4,0); cyl(.45,8,0x212121,6,4,0); box(13,2.6,.4,0xb71c1c,0,6.6,0); box(13,.8,.45,0x212121,0,6.6,0); for(const x of [-12,12]) box(2,3.4,2,0x616161,x,1.7,-10,.4); }
   scene.add(g);
 }
 buildNewEraProps();
@@ -703,6 +715,18 @@ function newEraTick(dt) {
   else if (kind==='sokoban') { const nearTree=trees.some(t=>Math.hypot(pos.x-t.x,pos.z-t.z)<5); if(nearTree){ dashCooldown=0; calmHerd(); toast('📦 Crate on pad! Dash back!'); } else toast('📦 Push a crate near a tree line!'); }
   else if (kind==='mines') { newEra.mine={x:randRange(-18,18),z:randRange(-18,18)}; newEra.warned=false; toast('🍄 Mushrooms reshuffled the mine!'); }
   else if (kind==='tower') { if (Math.abs(pos.x)<7){ calmHerd(); dashCooldown=0; toast('🏰 Towers fired! Wave held!'); } else toast('🏰 Wave reached the lane without you!'); }
+  else if (kind==='meadow') { if (Math.hypot(pos.x,pos.z)<6){ dashCooldown=0; calmHerd(); toast('🔔 Grazing bell! Herd grazes, dash back!'); } else toast('🔔 The bell rang over the centre ring!'); }
+  else if (kind==='rush') { const nearBone=bones.some(b=>Math.hypot(pos.x-b.group.position.x,pos.z-b.group.position.z)<7); if(nearBone){ dashCooldown=0; toast('🦴 Fresh trail! Dash back!'); } else toast('🦴 The trail went cold. Chase a living bone!'); }
+  else if (kind==='stampede') { if (dashTime>0){ invuln=Math.max(invuln,1.2); dashCooldown=0; toast('🦌 You rode the stampede wave!'); } else toast('🦌 The stampede wave rolled past!'); }
+  else if (kind==='moon') { const inBeam=[[-13,-10],[13,-6],[0,14]].some(([x,z])=>Math.hypot(pos.x-x,pos.z-z)<4.5); if(inBeam){ dashCooldown=0; calmHerd(); toast('🌙 Moonbeam shelter! Dash back!'); } else toast('🌙 Moonbeams are shelter. Hop light to light!'); }
+  else if (kind==='golden') { calmHerd(); toast('🌟 Golden scent! The herd dreams of treasure!'); }
+  else if (kind==='endurance') { dashCooldown=0; invuln=Math.max(invuln,1.4); toast('☠️ Second wind! Keep lasting!'); }
+  else if (kind==='mirror') { if ((pos.x>=0)!==(pos.z>=0)){ dashCooldown=0; toast('🪞 Mirrored quadrant! Dash back!'); } else toast('🪞 The gates want a mirrored quadrant!'); }
+  else if (kind==='intern') { const nearDesk=Math.hypot(pos.x+17,pos.z-8)<9; if(nearDesk){ dashCooldown=0; calmHerd(); toast('🧑‍🎓 The intern apologised! Dash back!'); } else toast('🧑‍🎓 The intern helped. Somewhere.'); }
+  else if (kind==='blizzard') { const nearPine=trees.some(t=>Math.hypot(pos.x-t.x,pos.z-t.z)<7); if(nearPine){ dashCooldown=0; calmHerd(); toast('❄️ Whiteout! The herd lost you!'); } else toast('❄️ Whiteout in the open! Hug the drifts!'); }
+  else if (kind==='heat') { const inShade=pos.x>7&&Math.abs(pos.z-6)<7; if(inShade){ dashCooldown=0; calmHerd(); toast('🔥 Shade break! Everyone cools off!'); } else toast('🔥 Noon sun! The canopy is east!'); }
+  else if (kind==='zen') { if (Math.hypot(pos.x,pos.z)<6){ dashCooldown=0; calmHerd(); toast('🧘 One slow breath. Dash back!'); } else toast('🧘 The circle breathed without you.'); }
+  else if (kind==='hardcore') { if (hp<=1){ invuln=Math.max(invuln,1.6); dashCooldown=0; toast('💀 Last stand! One breath, spend it well!'); } else toast('💀 The banner watches. No mercy yet.'); }
   newEra.lastCollected = collected;
 }
 

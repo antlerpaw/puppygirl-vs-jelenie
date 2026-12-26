@@ -18,7 +18,7 @@ test('new era handcrafted is a separate category', () => {
   assert.equal(NEW_ERA_LABEL, 'New era handcrafted');
   assert.equal(NEW_ERA_IDS.length, 108);
   assert.ok(NEW_ERA_IDS.every(id => isNewEraMode(id) && PVJ_MODES.some(m => m.id === id)));
-  assert.ok(isNewEraMode('classic') && isNewEraMode('tiny-herd') && !isNewEraMode('mountain-hut-soup'));
+  assert.ok(isNewEraMode('classic') && isNewEraMode('tiny-herd') && isNewEraMode('mountain-hut-soup') && !isNewEraMode('glacier-station-soup'));
   assert.match(html, /value="new-era"/);
   assert.match(html, /NEW ERA/);
   assert.match(html, /value="all"/);

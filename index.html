@@ -178,7 +178,7 @@
     <div id="modes"></div>
     <select id="browsefilter" aria-label="Browse filter" style="padding:8px;border-radius:10px;border:2px solid #ff9ec7;font:inherit;font-weight:700">
       <option value="all">📚 Browse all modes</option>
-      <option value="new-era">✨ New era hybrid</option>
+      <option value="new-era">✨ New era handcrafted</option>
     </select>
     <div id="modepager">
       <button id="pageprev" type="button">◀ Prev</button>
@@ -585,7 +585,7 @@ function renderModes() {
     const btn = document.createElement('button');
     btn.className = 'modebtn' + (m.id === MODE.id ? ' active' : '') + (isNewEraMode(m.id) ? ' new-era' : '');
     btn.textContent = (isNewEraMode(m.id) ? '✨ NEW ERA · ' : '') + m.name;
-    btn.title = (isNewEraMode(m.id) ? NEW_ERA_LABEL + ': new hybrid set, per-mode files not here yet. ' : '') + m.id + ' - ' + m.desc;
+    btn.title = (isNewEraMode(m.id) ? NEW_ERA_LABEL + ': long separate rules file, almost a separate game. ' : '') + m.id + ' - ' + m.desc;
     btn.onclick = () => { const u = new URL(location); u.searchParams.set('mode', m.id); location = u; };
     box.appendChild(btn);
   }
@@ -595,13 +595,13 @@ function renderModes() {
   $('pagenext').disabled = browsePage >= pageCount() - 1;
   $('pagejump').max = pageCount();
   $('modehint').textContent = browseFilter === 'new-era'
-    ? `✨ ${NEW_ERA_LABEL}: ${NEW_ERA_IDS.length} new hybrid modes. Per-mode files are not here yet, old modes stay under Browse all modes.`
+    ? `✨ ${NEW_ERA_LABEL}: ${NEW_ERA_IDS.length} rewritten modes with a long separate rules file each, almost a separate game. Old modes stay under Browse all modes.`
     : browseList.length === PVJ_MODES.length
-    ? `Browse all ${PVJ_MODES.length} modes page by page, or search by name. ✨ NEW ERA badge marks the ${NEW_ERA_IDS.length} new hybrid modes.`
+    ? `Browse all ${PVJ_MODES.length} modes page by page, or search by name. ✨ NEW ERA badge marks the ${NEW_ERA_IDS.length} rewritten per-mode file modes.`
     : `${browseList.length} modes match your search. Clear the search to browse all ${PVJ_MODES.length}.`;
 }
 renderModes();
-$('modedesc').textContent = (isNewEraMode(MODE.id) ? '✨ ' + NEW_ERA_LABEL + ' - new hybrid set, per-mode files not here yet. ' : '') + MODE.desc;
+$('modedesc').textContent = (isNewEraMode(MODE.id) ? '✨ ' + NEW_ERA_LABEL + ' - long separate rules file, almost a separate game. ' : '') + MODE.desc;
 $('modesearch').placeholder = `🔎 Search ${PVJ_MODES.length} modes...`;
 $('modesearch').addEventListener('input', e => {
   const q = e.target.value.toLowerCase().trim();
@@ -612,7 +612,7 @@ $('modesearch').addEventListener('input', e => {
   browsePage = 0;
   renderModes();
 });
-{ const o = document.querySelector('#browsefilter option[value="new-era"]'); if (o) o.textContent = `✨ ${NEW_ERA_LABEL} (${NEW_ERA_IDS.length} hybrid modes)`; }
+{ const o = document.querySelector('#browsefilter option[value="new-era"]'); if (o) o.textContent = `✨ ${NEW_ERA_LABEL} (${NEW_ERA_IDS.length} per-mode files)`; }
 $('browsefilter').addEventListener('change', e => { browseFilter = e.target.value; browseList = browseFilter === 'new-era' ? PVJ_MODES.filter(m => isNewEraMode(m.id)) : PVJ_MODES; browsePage = 0; renderModes(); });
 $('pageprev').addEventListener('click', () => { browsePage--; renderModes(); });
 $('pagenext').addEventListener('click', () => { browsePage++; renderModes(); });
@@ -644,8 +644,71 @@ if (CFG.night) {
   sun.intensity = 0.35;
   const lamp = new THREE.PointLight(0xffd9a0, 60, 26); lamp.name = 'lamp'; scene.add(lamp);
 }
+
+// New era handcrafted 3D map props: each rewritten mode gets true 3D
+// geometry for its family in the meadow, never a flat overlay.
+const newEra = { timer: 0, beat: 0, lastCollected: 0, mine: null, warned: false };
+function buildNewEraProps() {
+  if (!MODE.system) return;
+  const kind = MODE.system.kind;
+  const g = new THREE.Group(); g.name = 'new-era-map';
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .65 });
+  const box = (w,h,d,c,x,y,z,ry=0) => { const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c)); m.position.set(x,y,z); m.rotation.y=ry; m.castShadow=true; m.receiveShadow=true; g.add(m); return m; };
+  const cyl = (r,h,c,x,y,z) => { const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),mat(c)); m.position.set(x,y,z); m.castShadow=true; g.add(m); return m; };
+  const ring = (r,c,x,y,z) => { const m=new THREE.Mesh(new THREE.TorusGeometry(r,.16,10,36),mat(c)); m.position.set(x,y,z); m.rotation.x=Math.PI/2; g.add(m); return m; };
+  if (kind==='pong') { box(.5,1.2,44,0xffffff,0,.6,0); box(44,.35,.5,0xff7eb6,0,.2,-22); box(44,.35,.5,0x4fc3f7,0,.2,22); ring(3,0xffd166,0,.25,0); }
+  else if (kind==='maze') { for(let i=-2;i<=2;i++){ box(18,2.2,.7,0x8d6e63,i*4,1.1,-12+i*5,i%2?.5:-.5); box(.7,2.2,18,0xa1887f,-14+i*6,1.1,8-i*3);} ring(2.4,0xffd700,0,.3,0); }
+  else if (kind==='falling') { box(16,1,1,0x795548,0,.5,-18); box(1,7,1,0x795548,-8,3.5,-18); box(1,7,1,0x795548,8,3.5,-18); box(4,4,4,0xef5350,-4,2,-14); box(4,4,4,0x42a5f5,1,2,-14); box(4,4,4,0xffca28,5,6,-14); }
+  else if (kind==='chess') { for(let x=0;x<8;x++) for(let z=0;z<8;z++) box(3,.28,3,(x+z)%2?0x3a2440:0xfff3e0,-10.5+x*3,.14,-10.5+z*3); cyl(1,3.4,0xffd700,7.5,1.7,-7.5); cyl(.8,2.6,0x212121,-7.5,1.3,7.5); }
+  else if (kind==='dice') { ring(17,0xff8a65,0,.25,0); box(4,4,4,0xffffff,14,2,-14,.6); box(3,3,3,0xff7eb6,-15,1.5,13,-.4); }
+  else if (kind==='rhythm') { for(const [x,z,c] of [[-10,-8,0xff7eb6],[0,-14,0x4fc3f7],[10,-8,0xffd166],[-8,10,0x81c784],[8,10,0xba68c8]]) ring(2.6,c,x,.35,z); }
+  else if (kind==='taiko') { const drum=cyl(5,2.2,0xd84315,0,2.4,-17); drum.rotation.x=Math.PI/2; ring(5.2,0xffd166,0,2.4,-15.8); box(7,1,3,0x6d4c41,0,.5,-17); }
+  else if (kind==='breakout') { for(let r=0;r<4;r++) for(let i=0;i<9;i++) box(3.4,1.5,.8,[0xef5350,0xff9800,0xffeb3b,0x66bb6a][r],-14+i*3.5,1+r*1.7,-19); }
+  else if (kind==='sokoban') { for(const [x,z] of [[-11,-9],[9,-12],[-13,9],[12,8],[0,15]]) box(3,3,3,0xb08968,x,1.5,z,.3); for(const [x,z] of [[-6,0],[6,0],[0,-7]]) ring(2,0xffd700,x,.3,z); }
+  else if (kind==='mines') { for(let i=0;i<14;i++){ const x=-18+(i%5)*9, z=-15+Math.floor(i/5)*13; cyl(.28,1.2,0xfff8e1,x,.6,z); const cap=new THREE.Mesh(new THREE.ConeGeometry(1.1,1,14),mat(i%3?0xe53935:0x8e24aa)); cap.position.set(x,1.6,z); g.add(cap);} }
+  else if (kind==='pinball') { ring(18,0x7e57c2,0,.3,0); box(12,1.2,1,0xffd166,-9,.6,18,.5); box(12,1.2,1,0xffd166,9,.6,18,-.5); cyl(1.6,1.4,0xff4081,-10,.7,-6); cyl(1.6,1.4,0x40c4ff,10,.7,-6); }
+  else if (kind==='tower') { box(7,.5,42,0x90a4ae,0,.25,0); for(const z of [-15,-5,5,15]){ cyl(1.6,5,0x8d6e63,-6,2.5,z); cyl(1.6,5,0x8d6e63,6,2.5,z);} box(8,4,3,0xffd700,0,2,-20); }
+  scene.add(g);
+}
+buildNewEraProps();
+function calmHerd() { for (const d of deers) { d.state='tired'; d.timer=Math.max(d.timer,1.6); } }
+function newEraTick(dt) {
+  if (!MODE.system || state !== 'playing') return;
+  const kind = MODE.system.kind, pos = player.group.position;
+  newEra.timer += dt; newEra.beat += dt;
+  const due = newEra.timer >= MODE.system.interval;
+  if (kind==='rhythm' && collected !== newEra.lastCollected) {
+    const phase = (elapsed % MODE.system.interval) / MODE.system.interval;
+    if (phase < .22 || phase > .86) { dashCooldown = 0; toast('🎯 Perfect beat! Dash back!'); }
+  }
+  if (kind==='taiko' && dashTime > 0 && Math.floor(elapsed / MODE.system.interval) % 2 === 0) invuln = Math.max(invuln, .45);
+  if (kind==='pinball') for (const t of trees) {
+    const dx=pos.x-t.x, dz=pos.z-t.z, d=Math.hypot(dx,dz);
+    if (d>0.01 && d<2.1 && newEra.timer>.8) { newEra.timer=0; playerVel.set(dx/d*18,0,dz/d*18); invuln=Math.max(invuln,.7); toast('🎰 Bumper bounce!'); }
+  }
+  if (kind==='mines') {
+    if (!newEra.mine) newEra.mine = { x: randRange(-18,18), z: randRange(-18,18) };
+    const d = Math.hypot(pos.x-newEra.mine.x, pos.z-newEra.mine.z);
+    if (d < 6 && !newEra.warned) { newEra.warned=true; toast('🍄 Mine warning nearby! Dash to disarm!'); }
+    if (d < 2.4 && dashTime > 0) { newEra.mine=null; newEra.warned=false; dashCooldown=0; toast('💣 Mine disarmed! Dash back!'); }
+  }
+  if (!due) { newEra.lastCollected = collected; return; }
+  newEra.timer = 0;
+  if (kind==='pong') { const live = Math.floor(elapsed / MODE.system.interval) % 2 === 0; if ((pos.x>=0)===live) { dashCooldown=0; calmHerd(); toast('🏓 Return made! Dash back!'); } else toast('🏓 Rally crossed to the other half!'); }
+  else if (kind==='maze') { invuln=Math.max(invuln,2.2); calmHerd(); toast('👻 Golden bell! Hunters graze!'); }
+  else if (kind==='falling') { if (bones.length) placeBone(bones[0]); calmHerd(); toast('🧱 Block dropped! Bone moved!'); }
+  else if (kind==='chess') { const d=deers.reduce((a,b)=>pos.distanceTo(a.group.position)<pos.distanceTo(b.group.position)?a:b,deers[0]); if(d){ d.group.position.x=THREE.MathUtils.clamp(pos.x+6,-24,24); d.group.position.z=THREE.MathUtils.clamp(pos.z+12,-24,24); d.state='tired'; d.timer=1.2; toast('♞ Knight jump!'); } }
+  else if (kind==='dice') { const roll=1+Math.floor(rand()*6); if(roll>=4){ dashCooldown=0; toast(`🎲 Rolled ${roll}! Dash back!`);} else { if(bones.length) placeBone(bones[bones.length-1]); toast(`🎲 Rolled ${roll}! Bone moved!`);} }
+  else if (kind==='breakout') { if (collected>0 && collected%5===0){ dashCooldown=0; calmHerd(); toast('🧱 Brick row chipped!'); } }
+  else if (kind==='sokoban') { const nearTree=trees.some(t=>Math.hypot(pos.x-t.x,pos.z-t.z)<5); if(nearTree){ dashCooldown=0; calmHerd(); toast('📦 Crate on pad! Dash back!'); } else toast('📦 Push a crate near a tree line!'); }
+  else if (kind==='mines') { newEra.mine={x:randRange(-18,18),z:randRange(-18,18)}; newEra.warned=false; toast('🍄 Mushrooms reshuffled the mine!'); }
+  else if (kind==='tower') { if (Math.abs(pos.x)<7){ calmHerd(); dashCooldown=0; toast('🏰 Towers fired! Wave held!'); } else toast('🏰 Wave reached the lane without you!'); }
+  newEra.lastCollected = collected;
+}
+
 let internTimer = CFG.internEvery || 0, survivalTimer = 0;
 function modeTick(dt) {
+  newEraTick(dt);
   const lamp = scene.getObjectByName('lamp');
   if (lamp) lamp.position.copy(player.group.position).y = 4;
   if (isFinite(BONE_LIFETIME)) for (const b of bones) {

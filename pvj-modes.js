@@ -1,11 +1,15 @@
 // Puppygirl vs Jelenie modes (Antler & Paw Labs)
-// Parametric mode catalog: every mode is data, index.html is the engine.
+// Migration in progress (Jan 2026-12-26): no new old-style modes.
+// Rewritten modes live in long separate files under modes/ and replace
+// their old entries below by id. Old modes stay under Browse all modes.
+import {PERFILE_BY_ID,NEW_ERA_IDS,NEW_ERA_LABEL,NEW_ERA_SET,isNewEraMode} from './modes-perfile.js';
+export {NEW_ERA_IDS,NEW_ERA_LABEL,NEW_ERA_SET,isNewEraMode};
 // Params: deer, hearts, bonesToWin, boneCount, dashCd (s), playerSpeed,
 // deerSpeed, chargeEvery (factor, lower = more often), chargeSpeed,
 // telegraph (s), invuln (s), boneLifetime (s), goldenChance, goldenValue,
 // night, fog:[color,near,far], mirror, survival, internEvery (s), deerScale.
 
-export const PVJ_MODES = [
+const BASE_MODES = [
   { id:"classic", name:"🌿 Classic", desc:"Collect 12 bones, dodge 5 deer, 5 hearts. The meadow as intended.", params:{} },
   { id:"bone-rush", name:"🦴 Bone Rush", desc:"Bones vanish after 12s and respawn elsewhere. No dawdling.", params:{boneLifetime:12} },
   { id:"stampede", name:"🦌 Stampede", desc:"Deer charge twice as often, but your dash recharges faster.", params:{chargeEvery:0.5,dashCd:1.4} },
@@ -425,6 +429,7 @@ export const PVJ_MODES = [
   { id:"glass-bead-lampwork-bench", name:"🔮 Glass Bead Lampwork Bench", desc:"Molten glass beads glow on mandrels while the herd presses noses to the flame guard. Collect 17 bones while 8 deer charge past the mandrel rod set.", params:{deer:8,hearts:8,bonesToWin:17,boneCount:8,dashCd:1.11,playerSpeed:1.04,deerSpeed:0.96,chargeEvery:0.87,chargeSpeed:1.02,telegraph:0.91,invuln:2.1,night:true} },
   { id:"compass-needle-magnetising-shed", name:"🧲 Compass Needle Magnetising Shed", desc:"Magnetised needles in the shed all point at the herd, which is honestly useful. Collect endless bones while 8 deer charge past the lodestone rubbing block.", params:{deer:8,hearts:9,bonesToWin:18,boneCount:8,dashCd:1.06,playerSpeed:1.07,deerSpeed:0.98,chargeEvery:0.84,chargeSpeed:1.04,telegraph:0.89,invuln:2.1,survival:true,bonesToWin:Infinity} },
 ];
+export const PVJ_MODES = BASE_MODES.map(m => PERFILE_BY_ID[m.id] || m);
 
 export function modeConfig(id) {
   const base = { deer:5, hearts:5, bonesToWin:12, boneCount:5, dashCd:2.2,
@@ -476,10 +481,3 @@ export const PVJ_MODES_SWARM = [
   { id: "boss-stag", desc: "One boss stag, 3 hits, charges in an L." },
 ];
 
-// Temporary separate category so players can tell the new era apart while the
-// per-mode file migration runs (Jan, 2026-12-26). Honest label: these 12 are
-// the new hybrid set, Puppygirl does not have per-mode files yet.
-export const NEW_ERA_LABEL = 'New era hybrid';
-export const NEW_ERA_IDS = ["pong-paddle-meadow", "maze-ghost-antlers", "falling-blocks-barn", "chess-knight-pasture", "dice-race-track", "rhythm-circles-clearing", "taiko-drum-grove", "breakout-brick-hedge", "sokoban-crate-stable", "minesweeper-mushroom-field", "pinball-bumper-woods", "tower-defense-lane"];
-export const NEW_ERA_SET = new Set(NEW_ERA_IDS);
-export const isNewEraMode = id => NEW_ERA_SET.has(id);

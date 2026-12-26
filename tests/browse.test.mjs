@@ -14,8 +14,8 @@ test('browse all modes is paginated at 24 per page', () => {
   assert.match(html, /browseList\.slice\(browsePage \* PAGE_SIZE/);
 });
 
-test('new era hybrid is a separate temporary category', () => {
-  assert.equal(NEW_ERA_LABEL, 'New era hybrid');
+test('new era handcrafted is a separate category', () => {
+  assert.equal(NEW_ERA_LABEL, 'New era handcrafted');
   assert.equal(NEW_ERA_IDS.length, 12);
   assert.ok(NEW_ERA_IDS.every(id => isNewEraMode(id) && PVJ_MODES.some(m => m.id === id)));
   assert.ok(!isNewEraMode('classic'));

@@ -55,6 +55,13 @@
     border-radius:999px; padding:6px 12px; font-weight:700; font-size:13px; }
   .modebtn.active { background:#ff7eb6; color:#fff; }
   #modedesc { font-size:13px; opacity:.85; min-height:34px; }
+  #dailycard { margin-top:12px; padding:12px 14px; border:3px dashed #e9a13b; border-radius:18px;
+    background:linear-gradient(180deg,#fff7df,#ffe9f3); text-align:center; }
+  #dailycard svg { width:92px; height:auto; display:block; margin:0 auto 4px; }
+  #dailycard .dailydate { font-size:12px; font-weight:800; letter-spacing:1px; color:#b52e63; }
+  #dailycard .dailyname { font-size:19px; font-weight:900; margin:2px 0; }
+  #dailycard .dailydesc { font-size:13px; line-height:1.45; opacity:.9; }
+  #dailycard .dailyrow { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
   #toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%);
     z-index: 15; font-size: 30px; font-weight: 900; pointer-events: none;
     text-shadow: 0 3px 10px rgba(0,0,0,.6); opacity: 0; transition: opacity .2s; }
@@ -147,6 +154,26 @@
     <input id="modesearch" type="search" placeholder="🔎 Search modes..." style="width:100%;padding:8px;border-radius:10px;border:2px solid #ff9ec7;margin-top:10px">
     <button id="randombtn" class="modebtn" style="margin-top:8px">🎲 Random mode</button>
     <button id="dailybtn" class="modebtn" style="margin-top:8px">👑 Mode of the Day</button>
+    <div id="dailycard" aria-label="Mode of the Day card">
+      <!-- Crown drawn by hand by pedał as an irregular SVG path. No AI graphics (CONTRIBUTING). -->
+      <svg viewBox="0 0 120 72" role="img" aria-label="Hand-drawn crown">
+        <path d="M8 58 L14 22 L34 40 L47 12 L61 38 L76 10 L88 39 L106 20 L112 58 Q60 66 8 58 Z"
+              fill="#ffd23f" stroke="#b52e63" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="15" cy="19" r="5" fill="#ff7eb6" stroke="#b52e63" stroke-width="3"/>
+        <circle cx="48" cy="10" r="6" fill="#ff7eb6" stroke="#b52e63" stroke-width="3"/>
+        <circle cx="77" cy="8" r="5" fill="#7ee0ff" stroke="#b52e63" stroke-width="3"/>
+        <circle cx="107" cy="18" r="5" fill="#ff7eb6" stroke="#b52e63" stroke-width="3"/>
+        <path d="M22 50 q10 -6 19 0 q10 6 19 0 q10 -6 19 0 q9 5 17 1" fill="none" stroke="#b52e63" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="60" cy="46" rx="7" ry="5" fill="#e94f8a"/>
+      </svg>
+      <div class="dailydate" id="dailydate"></div>
+      <div class="dailyname" id="dailyname"></div>
+      <p class="dailydesc" id="dailydesc"></p>
+      <div class="dailyrow">
+        <button id="dailyplay" class="modebtn" type="button">👑 Play today's mode</button>
+        <button id="dailyshare" class="modebtn" type="button">📋 Copy share card</button>
+      </div>
+    </div>
     <div id="modes"></div>
     <div id="modepager">
       <button id="pageprev" type="button">◀ Prev</button>
@@ -162,6 +189,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { PVJ_MODES, modeConfig } from './pvj-modes.js';
+import { modeOfDay, dailyDateLabel, dailyShareText } from './pvj-daily.js';
 
 // ---------- config ----------
 const ARENA = 30;              // half-size of the square arena
@@ -584,10 +612,17 @@ $('pagego').addEventListener('click', jumpToPage);
 $('pagejump').addEventListener('keydown', e => { if (e.key === 'Enter') jumpToPage(); });
 function goToMode(m) { const u = new URL(location); u.searchParams.set('mode', m.id); location = u; }
 $('randombtn').addEventListener('click', () => goToMode(PVJ_MODES[Math.floor(Math.random() * PVJ_MODES.length)]));
-$('dailybtn').addEventListener('click', () => {
-  const d = new Date();
-  const seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
-  goToMode(PVJ_MODES[(seed * 2654435761 >>> 0) % PVJ_MODES.length]);
+const todayMode = modeOfDay(new Date(), PVJ_MODES);
+$('dailydate').textContent = '👑 MODE OF THE DAY · ' + dailyDateLabel(new Date()) + ' · same for everyone';
+$('dailyname').textContent = todayMode.name;
+$('dailydesc').textContent = todayMode.desc;
+$('dailybtn').addEventListener('click', () => goToMode(todayMode));
+$('dailyplay').addEventListener('click', () => goToMode(todayMode));
+$('dailyshare').addEventListener('click', async () => {
+  const u = new URL(location); u.searchParams.set('mode', todayMode.id);
+  const text = dailyShareText(new Date(), todayMode, u.toString());
+  try { await navigator.clipboard.writeText(text); toast('📋 Share card copied!'); }
+  catch (e) { toast(text); }
 });
 document.querySelector('#title small').textContent = 'Mode: ' + MODE.name + ' — ' + MODE.desc;
 if (CFG.fog) { scene.background = new THREE.Color(CFG.fog[0]); scene.fog = new THREE.Fog(CFG.fog[0], CFG.fog[1], CFG.fog[2]); }

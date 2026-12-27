@@ -12,6 +12,8 @@ in a single `index.html`, no build step.
 
 **Play:** https://antlerpaw.github.io/puppygirl-vs-jelenie/
 
+- Language toggle PL/EN/SZ in game UI (?lang=sz).
+
 Or open `index.html` in a browser, or serve the folder:
 
 ```sh
